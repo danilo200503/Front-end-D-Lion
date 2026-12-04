@@ -19,6 +19,16 @@ export interface Apuracao {
     faixaUtilizada?: number;
     metodologia?: string;
     anexoAplicado?: string;
+    recebimentosAntecipados?: {
+      regime: string;
+      receitaInformada: number;
+      totalRetirado: number;
+      totalIncluido: number;
+      ajuste: number;
+      receitaAjustada: number;
+      itens: { id: string; descricao: string; valor: number; efeito: string }[];
+      avisos: string[];
+    };
     fatorR?: { valor?: number; folhaSalarios12Meses?: number };
     memoriaDeCalculo?: {
       formula?: string;
@@ -38,6 +48,8 @@ export interface ApuracaoPayload {
   regimeTributario: RegimeTributario;
   anexoSimples?: AnexoSimples;
   folhaSalarios12Meses?: number;
+  ajustarRecebimentosAntecipados?: boolean;
+  regimeReconhecimento?: 'COMPETENCIA' | 'CAIXA';
   receitaBrutaPeriodo: number;
   receitaBrutaUltimos12Meses?: number;
   totalDebitos?: number;

@@ -55,6 +55,23 @@
         <mat-label>Receita bruta últimos 12 meses (RBT12)</mat-label>
         <input matInput type="number" step="0.01" formControlName="receitaBrutaUltimos12Meses" required />
       </mat-form-field>
+
+      <mat-slide-toggle formControlName="ajustarRecebimentosAntecipados" class="dl-full-width">
+        Ajustar receita por recebimentos antecipados de clientes
+      </mat-slide-toggle>
+
+      @if (ajustaAdiantamentos()) {
+        <mat-form-field appearance="outline" class="dl-full-width">
+          <mat-label>Regime de reconhecimento da receita</mat-label>
+          <mat-select formControlName="regimeReconhecimento">
+            <mat-option value="COMPETENCIA">Competência (conta quando entregue/faturado)</mat-option>
+            <mat-option value="CAIXA">Caixa (conta quando recebido)</mat-option>
+          </mat-select>
+        </mat-form-field>
+        <p class="dl-text-muted apuracao-dialog__aviso">
+          Considere em "Receita bruta do mês" o que entrou no mês, inclusive adiantamentos. O sistema retira ou inclui os adiantamentos cadastrados em Recebimentos antecipados. O RBT12 não é ajustado automaticamente.
+        </p>
+      }
     } @else {
       <mat-form-field appearance="outline" class="dl-full-width">
         <mat-label>Total de débitos do período</mat-label>

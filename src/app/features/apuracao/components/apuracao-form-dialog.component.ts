@@ -6,6 +6,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatButtonModule } from '@angular/material/button';
+import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { AnexoSimples, ApuracaoPayload } from '../../../core/models/apuracao.model';
 import { Cliente } from '../../../core/models/cliente.model';
 import { ClientesService } from '../../../core/services/clientes.service';
@@ -21,6 +22,7 @@ import { ClientesService } from '../../../core/services/clientes.service';
     MatInputModule,
     MatSelectModule,
     MatButtonModule,
+    MatSlideToggleModule,
   ],
   templateUrl: './apuracao-form-dialog.component.html',
 })
@@ -37,6 +39,8 @@ export class ApuracaoFormDialogComponent implements OnInit {
     regimeTributario: ['SIMPLES_NACIONAL', [Validators.required]],
     anexoSimples: ['I'],
     folhaSalarios12Meses: [0],
+    ajustarRecebimentosAntecipados: [false],
+    regimeReconhecimento: ['COMPETENCIA'],
     receitaBrutaPeriodo: [0, [Validators.required, Validators.min(0.01)]],
     receitaBrutaUltimos12Meses: [0],
     totalDebitos: [0],
@@ -46,10 +50,12 @@ export class ApuracaoFormDialogComponent implements OnInit {
   readonly ehSimplesNacional = computed(() => this.form.controls.regimeTributario.value === 'SIMPLES_NACIONAL');
 
   readonly anexoAtual = signal('I');
+  readonly ajustaAdiantamentos = signal(false);
   readonly ehAnexoV = computed(() => this.anexoAtual() === 'V');
 
   constructor() {
     this.form.controls.regimeTributario.valueChanges.subscribe(() => this.form.updateValueAndValidity());
+    this.form.controls.ajustarRecebimentosAntecipados.valueChanges.subscribe((v) => this.ajustaAdiantamentos.set(v));
     this.form.controls.anexoSimples.valueChanges.subscribe((v) => this.anexoAtual.set(v));
     // Ao escolher o cliente, pré-preenche regime e anexo do cadastro fiscal (quando existirem)
     this.form.controls.clienteId.valueChanges.subscribe((id) => {
@@ -83,6 +89,12 @@ export class ApuracaoFormDialogComponent implements OnInit {
         ? {
             anexoSimples: valores.anexoSimples as AnexoSimples,
             receitaBrutaUltimos12Meses: Number(valores.receitaBrutaUltimos12Meses),
+            ...(valores.ajustarRecebimentosAntecipados
+              ? {
+                  ajustarRecebimentosAntecipados: true,
+                  regimeReconhecimento: valores.regimeReconhecimento as 'COMPETENCIA' | 'CAIXA',
+                }
+              : {}),
             ...(valores.anexoSimples === 'V' && Number(valores.folhaSalarios12Meses) > 0
               ? { folhaSalarios12Meses: Number(valores.folhaSalarios12Meses) }
               : {}),

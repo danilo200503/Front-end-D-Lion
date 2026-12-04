@@ -138,6 +138,13 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'recebimentos-antecipados',
+        loadChildren: () =>
+          import('./features/recebimentos-antecipados/recebimentos-antecipados.routes').then(
+            (m) => m.RECEBIMENTOS_ANTECIPADOS_ROUTES
+          ),
+      },
+      {
         path: 'plano-tributario',
         loadChildren: () =>
           import('./features/plano-tributario/plano-tributario.routes').then(

@@ -138,3 +138,10 @@ body.dl-a11y-escala-cinza {
   color: var(--dl-gold-dark);
   margin: 8px 0 12px;
 }
+
+.dl-dialog-content mat-slide-toggle {
+  display: block;
+  margin: 4px 0 18px;
+  font-size: 14px;
+  white-space: normal;
+}

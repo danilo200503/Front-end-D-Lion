@@ -14,17 +14,51 @@
   </div>
 
   <ul class="sidebar__list">
-    @for (item of navItems; track item.route) {
+    @for (grupo of grupos; track grupo.id) {
       <li>
-        <a
-          class="sidebar__link"
-          [routerLink]="item.route"
-          routerLinkActive="sidebar__link--active"
-          (click)="fecharMenuMobile()"
-        >
-          <span class="material-icons">{{ item.icon }}</span>
-          <span>{{ item.label }}</span>
-        </a>
+        @if (grupo.route) {
+          <a
+            class="sidebar__link"
+            [routerLink]="grupo.route"
+            routerLinkActive="sidebar__link--active"
+            (click)="fecharMenuMobile()"
+          >
+            <span class="material-icons">{{ grupo.icon }}</span>
+            <span>{{ grupo.label }}</span>
+          </a>
+        } @else {
+          <button
+            type="button"
+            class="sidebar__link sidebar__group"
+            [class.sidebar__group--open]="grupoAberto() === grupo.id"
+            [attr.aria-expanded]="grupoAberto() === grupo.id"
+            (click)="alternar(grupo)"
+          >
+            <span class="material-icons">{{ grupo.icon }}</span>
+            <span class="sidebar__group-label">{{ grupo.label }}</span>
+            <span class="material-icons sidebar__chevron">expand_more</span>
+          </button>
+
+          @if (grupoAberto() === grupo.id) {
+            <ul class="sidebar__sub">
+              @for (item of grupo.children; track item.label) {
+                <li>
+                  <a
+                    class="sidebar__sublink"
+                    [routerLink]="item.route"
+                    [queryParams]="item.queryParams"
+                    routerLinkActive="sidebar__sublink--active"
+                    [routerLinkActiveOptions]="exato"
+                    (click)="fecharMenuMobile()"
+                  >
+                    <span class="material-icons">{{ item.icon }}</span>
+                    <span>{{ item.label }}</span>
+                  </a>
+                </li>
+              }
+            </ul>
+          }
+        }
       </li>
     }
   </ul>

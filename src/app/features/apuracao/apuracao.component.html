@@ -91,6 +91,18 @@
                 }
                 <li>RBT12: {{ formatarValor(a.detalhamento?.receitaBrutaUltimos12Meses ?? 0) }}</li>
                 <li>Alíquota nominal: {{ (m.aliquotaNominal ?? 0) * 100 | number: '1.2-2' }}% · parcela a deduzir: {{ formatarValor(m.parcelaDeduzir ?? 0) }}</li>
+                @if (a.detalhamento?.recebimentosAntecipados; as r) {
+                  <li>
+                    Ajuste por recebimentos antecipados ({{ r.regime === 'CAIXA' ? 'regime de caixa' : 'regime de competência' }}):
+                    receita informada {{ formatarValor(r.receitaInformada) }}
+                    @if (r.totalRetirado) { − {{ formatarValor(r.totalRetirado) }} (adiantamentos a reconhecer depois) }
+                    @if (r.totalIncluido) { + {{ formatarValor(r.totalIncluido) }} (adiantamentos já reconhecidos neste mês) }
+                    = <strong>{{ formatarValor(r.receitaAjustada) }}</strong> de receita usada no cálculo
+                  </li>
+                  @for (aviso of r.avisos; track aviso) {
+                    <li class="dl-text-muted">{{ aviso }}</li>
+                  }
+                }
                 <li>Alíquota efetiva: <strong>{{ a.detalhamento?.aliquotaEfetivaPercentual | number: '1.2-4' }}%</strong></li>
                 <li class="apuracao__formula">{{ m.formula }}</li>
                 <li>
