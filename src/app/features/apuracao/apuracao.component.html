@@ -52,6 +52,9 @@
         <ng-container matColumnDef="acoes">
           <th mat-header-cell *matHeaderCellDef></th>
           <td mat-cell *matCellDef="let a">
+            <button mat-icon-button matTooltip="Memória de cálculo" (click)="alternarMemoria(a)">
+              <mat-icon>functions</mat-icon>
+            </button>
             <button
               mat-icon-button
               matTooltip="Explicar com IA"
@@ -72,6 +75,36 @@
       </div>
 
       @for (a of apuracoes(); track a.id) {
+        @if (memoriaAberta() === a.id) {
+          <div class="apuracao__memoria">
+            <div class="apuracao__explicacao-ia-titulo">
+              <mat-icon>functions</mat-icon>
+              <span>Memória de cálculo — {{ a.competencia }}</span>
+            </div>
+            @if (a.detalhamento?.memoriaDeCalculo; as m) {
+              <ul>
+                @if (a.detalhamento?.anexoAplicado) {
+                  <li>Anexo aplicado: <strong>{{ a.detalhamento?.anexoAplicado }}</strong> · faixa {{ a.detalhamento?.faixaUtilizada }}ª</li>
+                }
+                @if (a.detalhamento?.fatorR?.valor != null) {
+                  <li>Fator R: <strong>{{ (a.detalhamento?.fatorR?.valor ?? 0) * 100 | number: '1.2-2' }}%</strong> (folha ÷ RBT12)</li>
+                }
+                <li>RBT12: {{ formatarValor(a.detalhamento?.receitaBrutaUltimos12Meses ?? 0) }}</li>
+                <li>Alíquota nominal: {{ (m.aliquotaNominal ?? 0) * 100 | number: '1.2-2' }}% · parcela a deduzir: {{ formatarValor(m.parcelaDeduzir ?? 0) }}</li>
+                <li>Alíquota efetiva: <strong>{{ a.detalhamento?.aliquotaEfetivaPercentual | number: '1.2-4' }}%</strong></li>
+                <li class="apuracao__formula">{{ m.formula }}</li>
+                <li>
+                  Tabela: {{ m.tabela?.fonte }} ·
+                  <span class="apuracao__selo" [class.apuracao__selo--ok]="m.tabela?.statusConferencia === 'CONFERIDO'">
+                    {{ m.tabela?.statusConferencia === 'CONFERIDO' ? 'Conferida' : 'Pendente de conferência' }}
+                  </span>
+                </li>
+              </ul>
+            } @else {
+              <p>{{ a.detalhamento?.metodologia ?? 'Sem memória de cálculo detalhada para esta apuração.' }}</p>
+            }
+          </div>
+        }
         @if (explicacaoAberta() === a.id && a.explicacaoIA) {
           <div class="apuracao__explicacao-ia">
             <div class="apuracao__explicacao-ia-titulo">

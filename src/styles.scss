@@ -129,3 +129,12 @@ body.dl-a11y-escala-cinza {
 
 ::-webkit-scrollbar { width: 8px; height: 8px; }
 ::-webkit-scrollbar-thumb { background: var(--dl-gray-200); border-radius: 8px; }
+
+.dl-dialog-section {
+  font-family: var(--dl-font-display);
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--dl-gold-dark);
+  margin: 8px 0 12px;
+}

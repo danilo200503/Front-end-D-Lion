@@ -32,6 +32,51 @@
       <mat-label>Telefone (com DDD)</mat-label>
       <input matInput formControlName="telefone" placeholder="Ex: 11987654321" />
     </mat-form-field>
+
+    <h3 class="dl-dialog-section">Cadastro fiscal</h3>
+
+    <mat-form-field appearance="outline" class="dl-full-width">
+      <mat-label>Regime tributário</mat-label>
+      <mat-select formControlName="regimeTributario">
+        <mat-option value="">Não informado</mat-option>
+        <mat-option value="SIMPLES_NACIONAL">Simples Nacional</mat-option>
+        <mat-option value="LUCRO_PRESUMIDO">Lucro Presumido</mat-option>
+        <mat-option value="LUCRO_REAL">Lucro Real</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    @if (form.controls.regimeTributario.value === 'SIMPLES_NACIONAL') {
+      <mat-form-field appearance="outline" class="dl-full-width">
+        <mat-label>Anexo do Simples Nacional</mat-label>
+        <mat-select formControlName="anexoSimples">
+          <mat-option value="">Não informado</mat-option>
+          <mat-option value="I">Anexo I — Comércio</mat-option>
+          <mat-option value="II">Anexo II — Indústria</mat-option>
+          <mat-option value="III">Anexo III — Serviços</mat-option>
+          <mat-option value="IV">Anexo IV — Serviços (CPP fora do DAS)</mat-option>
+          <mat-option value="V">Anexo V — Serviços (fator R)</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <mat-slide-toggle formControlName="optanteSimplesHibrido" class="dl-full-width">
+        Optante pelo Simples híbrido (IBS/CBS fora do DAS)
+      </mat-slide-toggle>
+    }
+
+    <mat-form-field appearance="outline" class="dl-full-width">
+      <mat-label>CNAE principal</mat-label>
+      <input matInput formControlName="cnae" placeholder="Ex: 6201-5/00" />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="dl-full-width">
+      <mat-label>UF</mat-label>
+      <input matInput formControlName="uf" maxlength="2" placeholder="Ex: BA" />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="dl-full-width">
+      <mat-label>Município</mat-label>
+      <input matInput formControlName="municipio" />
+    </mat-form-field>
   </mat-dialog-content>
 
   <mat-dialog-actions align="end">

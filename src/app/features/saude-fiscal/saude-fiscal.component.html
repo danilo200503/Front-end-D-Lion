@@ -1,0 +1,116 @@
+<div class="saude">
+  <div class="saude__header">
+    <div>
+      <h1 class="dl-display">Saúde Fiscal</h1>
+      <p class="dl-text-muted">
+        Retrato da conformidade fiscal a partir dos documentos analisados e das apurações registradas.
+      </p>
+    </div>
+    <mat-form-field appearance="outline" class="saude__filtro">
+      <mat-label>Empresa</mat-label>
+      <mat-select [value]="empresaFiltro()" (selectionChange)="empresaFiltro.set($event.value)">
+        <mat-option value="">Todas as empresas</mat-option>
+        @for (e of empresas(); track e) {
+          <mat-option [value]="e">{{ e }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  </div>
+
+  @if (carregando()) {
+    <p class="dl-text-muted">Carregando dados...</p>
+  } @else if (erro()) {
+    <p class="saude__error">{{ erro() }}</p>
+  } @else if (historico().length === 0) {
+    <div class="dl-card saude__vazio">
+      <mat-icon>health_and_safety</mat-icon>
+      <p>Ainda não há análises fiscais para gerar o relatório. Envie documentos e rode a análise com IA Fiscal.</p>
+    </div>
+  } @else {
+    <div class="saude__stats">
+      <dl-stat-card label="Score fiscal médio" [value]="scoreMedio() ?? '—'" icon="verified"></dl-stat-card>
+      <dl-stat-card label="Documentos sem erros" [value]="conformidade() !== null ? conformidade() + '%' : '—'" icon="task_alt"></dl-stat-card>
+      <dl-stat-card label="Inconsistências" [value]="totalErros()" icon="error_outline"></dl-stat-card>
+      <dl-stat-card
+        label="Impostos destacados ÷ valor das notas"
+        [value]="cargaDestacada() !== null ? (cargaDestacada()! | number: '1.1-1') + '%' : '—'"
+        icon="percent"
+      ></dl-stat-card>
+    </div>
+
+    <div class="dl-card saude__obs">
+      <h3>Pontos de atenção</h3>
+      <ul>
+        @for (o of observacoes(); track o) {
+          <li>{{ o }}</li>
+        }
+      </ul>
+      <p class="dl-text-muted saude__nota">
+        Leitura automática dos dados do sistema. Não substitui a análise do contador responsável.
+        A relação impostos ÷ notas considera apenas os tributos destacados nos XMLs, não é a carga tributária da empresa.
+      </p>
+    </div>
+
+    <div class="saude__charts">
+      <div class="dl-card saude__chart">
+        <h3>Classificação dos documentos</h3>
+        <dl-chart type="pie" label="Documentos" [labels]="labelsClassificacao" [data]="distClassificacao()"></dl-chart>
+      </div>
+      <div class="dl-card saude__chart">
+        <h3>Inconsistências por severidade</h3>
+        <dl-chart type="bar" label="Inconsistências" [labels]="labelsSeveridade" [data]="errosPorSeveridade()"></dl-chart>
+      </div>
+      <div class="dl-card saude__chart">
+        <h3>Erros mais frequentes</h3>
+        @if (dadosErrosTipo().length) {
+          <dl-chart type="bar" label="Ocorrências" [labels]="labelsErrosTipo()" [data]="dadosErrosTipo()"></dl-chart>
+        } @else {
+          <p class="dl-text-muted">Nenhum erro registrado.</p>
+        }
+      </div>
+      <div class="dl-card saude__chart">
+        <h3>Tributos destacados nas notas (R$)</h3>
+        @if (dadosImpostos().length) {
+          <dl-chart type="bar" label="R$" [labels]="labelsImpostos()" [data]="dadosImpostos()"></dl-chart>
+        } @else {
+          <p class="dl-text-muted">Sem impostos nos documentos analisados.</p>
+        }
+      </div>
+      <div class="dl-card saude__chart saude__chart--wide">
+        <h3>Evolução do score fiscal médio</h3>
+        <dl-chart type="line" label="Score" [labels]="labelsEvolucao()" [data]="dadosEvolucao()"></dl-chart>
+      </div>
+      <div class="dl-card saude__chart saude__chart--wide">
+        <h3>Valor apurado por competência (R$)</h3>
+        @if (dadosApuracao().length) {
+          <dl-chart type="bar" label="Valor apurado" [labels]="labelsApuracao()" [data]="dadosApuracao()"></dl-chart>
+        } @else {
+          <p class="dl-text-muted">Nenhuma apuração registrada para o filtro escolhido.</p>
+        }
+      </div>
+    </div>
+
+    <div class="dl-card saude__rank">
+      <h3>Empresas, da menor para a maior nota</h3>
+      <div class="saude__scroll">
+        <table>
+          <thead>
+            <tr><th>Empresa</th><th>Documentos</th><th>Score médio</th><th>Erros</th><th>Valor das notas</th><th>Impostos destacados</th></tr>
+          </thead>
+          <tbody>
+            @for (r of ranking(); track r.empresa) {
+              <tr>
+                <td>{{ r.empresa }}</td>
+                <td>{{ r.documentos }}</td>
+                <td><span class="saude__score saude__score--{{ classeScore(r.scoreMedio) }}">{{ r.scoreMedio ?? '—' }}</span></td>
+                <td>{{ r.erros }}</td>
+                <td>{{ moeda(r.valorTotal) }}</td>
+                <td>{{ moeda(r.impostos) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+</div>

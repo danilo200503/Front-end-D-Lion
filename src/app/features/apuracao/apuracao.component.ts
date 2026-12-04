@@ -38,6 +38,7 @@ export class ApuracaoComponent implements OnInit {
   readonly apuracoes = signal<Apuracao[]>([]);
   readonly explicandoId = signal<string | null>(null);
   readonly explicacaoAberta = signal<string | null>(null);
+  readonly memoriaAberta = signal<string | null>(null);
 
   readonly colunas = ['cliente', 'competencia', 'regimeTributario', 'totalDebitos', 'totalCreditos', 'valorApurado', 'acoes'];
 
@@ -112,6 +113,10 @@ export class ApuracaoComponent implements OnInit {
         this.snackBar.open(`Erro ao explicar: ${e.message}`, 'Fechar', { duration: 4000 });
       },
     });
+  }
+
+  alternarMemoria(a: Apuracao): void {
+    this.memoriaAberta.set(this.memoriaAberta() === a.id ? null : a.id);
   }
 
   rotuloRegime(regime: string): string {

@@ -48,3 +48,28 @@
 
   mat-icon { font-size: 18px; height: 18px; width: 18px; }
 }
+
+.apuracao__memoria {
+  margin-top: 16px;
+  background: var(--dl-gray-100);
+  border: 1px solid var(--dl-gray-200);
+  border-radius: 12px;
+  padding: 16px 18px;
+
+  ul { margin: 0; padding-left: 18px; font-size: 13.5px; line-height: 1.8; color: var(--dl-gray-900); }
+  p { margin: 0; font-size: 13.5px; }
+}
+
+.apuracao__formula { font-family: ui-monospace, Menlo, monospace; font-size: 12.5px; color: var(--dl-gray-700); }
+
+.apuracao__selo {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 9px;
+  border-radius: 99px;
+  background: #fbeccb;
+  color: #7a5a07;
+
+  &--ok { background: #d8f0e2; color: #1d6b3e; }
+}
