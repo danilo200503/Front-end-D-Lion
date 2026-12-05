@@ -23,6 +23,17 @@ export class FiscalService {
     );
   }
 
+    enviarCsv(file: File): Observable<{ documentos: FiscalDocument[]; avisos: string[] }> {
+    const formData = new FormData();
+    formData.append('arquivo', file, file.name);
+
+    return this.http.post<ApiResponse<{ documentos: FiscalDocument[]; avisos: string[] }>>(`${this.baseUrl}/upload-csv`, formData).pipe(
+      map((res) => res.data),
+      tap((r) => this.documentos.update((lista) => [...r.documentos, ...lista])),
+      catchError((erro) => this.tratarErro(erro))
+    );
+  }
+
     buscarDocumentos(): Observable<FiscalDocument[]> {
     return this.http.get<ApiResponse<FiscalDocument[]>>(this.baseUrl).pipe(
       map((res) => res.data),

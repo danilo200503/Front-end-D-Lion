@@ -1,3 +1,4 @@
+import { Router } from '@angular/router';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -13,7 +14,6 @@ import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { debounceTime, distinctUntilChanged, Subject } from 'rxjs';
 import { ClientesService } from '../../core/services/clientes.service';
 import { Cliente, ClientePayload } from '../../core/models/cliente.model';
-import { ClienteFormDialogComponent } from './components/cliente-form-dialog.component';
 import { ConfirmDialogComponent } from '../../shared/components/confirm-dialog/confirm-dialog.component';
 
 @Component({
@@ -38,6 +38,7 @@ import { ConfirmDialogComponent } from '../../shared/components/confirm-dialog/c
 export class ClientesComponent implements OnInit {
   private readonly clientesService = inject(ClientesService);
   private readonly dialog = inject(MatDialog);
+  private readonly router = inject(Router);
   private readonly snackBar = inject(MatSnackBar);
   private readonly buscaSubject = new Subject<string>();
 
@@ -78,33 +79,11 @@ export class ClientesComponent implements OnInit {
   }
 
   abrirNovoCliente(): void {
-    const ref = this.dialog.open(ClienteFormDialogComponent, { data: {} });
-    ref.afterClosed().subscribe((payload: ClientePayload | undefined) => {
-      if (!payload) return;
-
-      this.clientesService.criar(payload).subscribe({
-        next: () => {
-          this.snackBar.open('Cliente cadastrado com sucesso.', 'Fechar', { duration: 3000 });
-          this.carregarClientes(this.termoBusca());
-        },
-        error: (e: Error) => this.snackBar.open(`Erro: ${e.message}`, 'Fechar', { duration: 4000 }),
-      });
-    });
+    this.router.navigate(['/clientes/novo']);
   }
 
   editarCliente(cliente: Cliente): void {
-    const ref = this.dialog.open(ClienteFormDialogComponent, { data: { cliente } });
-    ref.afterClosed().subscribe((payload: ClientePayload | undefined) => {
-      if (!payload) return;
-
-      this.clientesService.atualizar(cliente.id, payload).subscribe({
-        next: () => {
-          this.snackBar.open('Cliente atualizado com sucesso.', 'Fechar', { duration: 3000 });
-          this.carregarClientes(this.termoBusca());
-        },
-        error: (e: Error) => this.snackBar.open(`Erro: ${e.message}`, 'Fechar', { duration: 4000 }),
-      });
-    });
+    this.router.navigate(['/clientes', cliente.id, 'editar']);
   }
 
   excluirCliente(cliente: Cliente): void {

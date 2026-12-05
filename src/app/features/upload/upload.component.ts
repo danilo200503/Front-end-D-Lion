@@ -66,21 +66,46 @@ export class UploadComponent implements OnInit {
     }
   }
 
-  private enviarArquivos(files: File[]): void {
-    const arquivosXml = files.filter((f) => f.name.toLowerCase().endsWith('.xml'));
+  readonly avisosCsv = signal<string[]>([]);
 
-    if (arquivosXml.length === 0) {
-      this.erroCarregamento.set('Apenas arquivos XML são aceitos para envio.');
+  /** Modelo de CSV (uma linha por item; notas são agrupadas pelo número/chave). */
+  baixarModeloCsv(): void {
+    const cabecalho = 'numero;serie;data_emissao;tipo;emitente;emitente_cnpj;uf_emitente;municipio;destinatario;destinatario_documento;uf_destinatario;item_descricao;item_codigo;ncm;cfop;cst;item_quantidade;item_valor;icms;pis;cofins;valor_total';
+    const linhas = [
+      '1042;1;12/11/2026;NFE;Empresa Exemplo Ltda;11222333000181;BA;Salvador;Cliente Exemplo;52998224725;SP;Caixa térmica 20L;001;39231090;6102;102;10;450,00;0;7,43;34,20;570,00',
+      '1042;1;12/11/2026;NFE;Empresa Exemplo Ltda;11222333000181;BA;Salvador;Cliente Exemplo;52998224725;SP;Isopor 50x50;002;39211100;6102;102;4;120,00;0;1,98;9,12;570,00',
+    ];
+    const blob = new Blob(['\uFEFF' + [cabecalho, ...linhas].join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'modelo-notas-fiscais.csv';
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  private enviarArquivos(files: File[]): void {
+    const aceitos = files.filter((f) => /\.(xml|csv)$/i.test(f.name));
+
+    if (aceitos.length === 0) {
+      this.erroCarregamento.set('Apenas arquivos XML ou CSV são aceitos para envio.');
       return;
     }
 
     this.erroCarregamento.set(null);
+    this.avisosCsv.set([]);
     this.enviando.set(true);
 
-    arquivosXml.forEach((file) => {
-      this.fiscalService.enviarXml(file).subscribe({
-        next: (documentos) => {
+    aceitos.forEach((file) => {
+      const ehCsv = file.name.toLowerCase().endsWith('.csv');
+      const requisicao = ehCsv
+        ? this.fiscalService.enviarCsv(file)
+        : this.fiscalService.enviarXml(file);
+      (requisicao as import('rxjs').Observable<unknown>).subscribe({
+        next: (resposta) => {
           this.enviando.set(false);
+          const documentos = (ehCsv ? (resposta as { documentos: unknown[] }).documentos : (resposta as unknown[])) as unknown[];
+          if (ehCsv) this.avisosCsv.update((a) => [...a, ...((resposta as { avisos: string[] }).avisos ?? [])]);
           const mensagem =
             documentos.length > 1
               ? `${documentos.length} notas encontradas em "${file.name}" e processadas com sucesso.`
@@ -90,7 +115,7 @@ export class UploadComponent implements OnInit {
         error: (erro: Error) => {
           this.erroCarregamento.set(erro.message);
           this.enviando.set(false);
-          this.snackBar.open(`Erro ao enviar: ${erro.message}`, 'Fechar', { duration: 4000 });
+          this.snackBar.open(`Erro ao enviar: ${erro.message}`, 'Fechar', { duration: 5000 });
         },
       });
     });

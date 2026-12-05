@@ -1,7 +1,7 @@
 <div class="upload-page">
   <div class="dl-card upload-dropzone-wrap">
     <h3>Documentos Fiscais</h3>
-    <p class="dl-text-muted">Envie os arquivos XML das suas notas fiscais para processamento automático.</p>
+    <p class="dl-text-muted">Envie os arquivos XML ou CSV das suas notas fiscais para processamento automático.</p>
 
     @if (erroCarregamento()) {
       <div class="upload-alert">
@@ -18,12 +18,19 @@
       (drop)="onDrop($event)"
     >
       <span class="material-icons upload-dropzone__icon">cloud_upload</span>
-      <p>Arraste e solte o arquivo XML aqui</p>
+      <p>Arraste e solte o arquivo XML ou CSV aqui</p>
       <label class="upload-dropzone__btn">
-        {{ enviando() ? 'Enviando...' : 'Ou clique para selecionar o XML' }}
-        <input type="file" multiple accept=".xml" hidden [disabled]="enviando()" (change)="onFileSelected($event)" />
+        {{ enviando() ? 'Enviando...' : 'Ou clique para selecionar XML ou CSV' }}
+        <input type="file" multiple accept=".xml,.csv" hidden [disabled]="enviando()" (change)="onFileSelected($event)" />
       </label>
+      <button type="button" class="upload-dropzone__modelo" (click)="baixarModeloCsv()">Baixar modelo de CSV</button>
     </div>
+    @if (avisosCsv().length > 0) {
+      <div class="upload-avisos">
+        <strong>Algumas linhas do CSV foram ignoradas:</strong>
+        <ul>@for (a of avisosCsv(); track $index) { <li>{{ a }}</li> }</ul>
+      </div>
+    }
   </div>
 
   <div class="dl-card upload-history">

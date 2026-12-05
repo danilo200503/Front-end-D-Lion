@@ -127,3 +127,6 @@ h3 { margin: 0 0 6px; font-size: 15px; }
   0% { margin-left: -40%; }
   100% { margin-left: 100%; }
 }
+
+.upload-dropzone__modelo { margin-top: 10px; background: none; border: 0; color: var(--dl-gold-dark); text-decoration: underline; cursor: pointer; font-size: 13px; }
+.upload-avisos { margin-top: 12px; padding: 10px 14px; border-radius: 8px; background: #fbeccb; color: #7a5a07; font-size: 13px; ul { margin: 6px 0 0; padding-left: 18px; } }
