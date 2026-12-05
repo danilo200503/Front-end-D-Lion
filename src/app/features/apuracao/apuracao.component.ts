@@ -10,6 +10,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { ApuracaoService } from '../../core/services/apuracao.service';
 import { Apuracao } from '../../core/models/apuracao.model';
+import { ApuracaoTaxEngineComponent } from './tax-engine/apuracao-tax-engine.component';
 import { ConfirmDialogComponent } from '../../shared/components/confirm-dialog/confirm-dialog.component';
 
 @Component({
@@ -25,6 +26,7 @@ import { ConfirmDialogComponent } from '../../shared/components/confirm-dialog/c
     MatDialogModule,
     MatTooltipModule,
     MatSnackBarModule,
+    ApuracaoTaxEngineComponent,
   ],
   templateUrl: './apuracao.component.html',
   styleUrl: './apuracao.component.scss',

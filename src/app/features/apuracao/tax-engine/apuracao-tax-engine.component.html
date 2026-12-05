@@ -1,0 +1,91 @@
+<mat-card class="dl-card te">
+  <div class="te__topo">
+    <div>
+      <h2 class="te__titulo">Apuração de consumo — Sistema Atual e Reforma Tributária</h2>
+      <p class="dl-text-muted te__sub">Calculada pelo motor fiscal a partir dos documentos registrados no período.</p>
+    </div>
+    <button mat-flat-button color="primary" (click)="registrarDocumento()" [disabled]="!competencia()">
+      <mat-icon>add</mat-icon> Registrar documento
+    </button>
+  </div>
+
+  <div class="te__filtros">
+    <mat-form-field appearance="outline">
+      <mat-label>Competência</mat-label>
+      <input matInput type="month" [ngModel]="competencia()" (ngModelChange)="competencia.set($event)" />
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Regime tributário</mat-label>
+      <mat-select [ngModel]="regime()" (ngModelChange)="regime.set($event)">
+        <mat-option value="SIMPLES_NACIONAL">Simples Nacional</mat-option>
+        <mat-option value="LUCRO_PRESUMIDO">Lucro Presumido</mat-option>
+        <mat-option value="LUCRO_REAL">Lucro Real</mat-option>
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Visão</mat-label>
+      <mat-select [ngModel]="visao()" (ngModelChange)="visao.set($event)">
+        <mat-option value="ATUAL">Sistema Atual</mat-option>
+        <mat-option value="REFORMA">Reforma Tributária (IBS/CBS/IS)</mat-option>
+        <mat-option value="CONSOLIDADA">Visão Consolidada/Transição</mat-option>
+      </mat-select>
+    </mat-form-field>
+  </div>
+
+  @if (carregando()) {
+    <p class="dl-text-muted">Calculando apuração...</p>
+  } @else if (erro()) {
+    <p class="te__erro">{{ erro() }}</p>
+  } @else if (dados()) {
+    @if (totais(); as t) {
+      <div class="te__cards">
+        <dl-stat-card label="Débitos" [value]="moeda(t.debitos)" icon="trending_up"></dl-stat-card>
+        <dl-stat-card label="Créditos" [value]="moeda(t.creditos)" icon="trending_down"></dl-stat-card>
+        <dl-stat-card label="Valor retido via Split Payment" [value]="moeda(t.splitRetido)" icon="call_split"></dl-stat-card>
+        <dl-stat-card label="Saldo a pagar" [value]="moeda(t.saldoAPagar)" icon="payments"></dl-stat-card>
+      </div>
+    }
+
+    @if (linhas().length === 0) {
+      <p class="dl-text-muted">Nenhum documento registrado para esta competência. Use "Registrar documento" para calcular uma nota.</p>
+    } @else {
+      <div class="te__scroll">
+        <table mat-table [dataSource]="linhas()" class="te__table">
+          <ng-container matColumnDef="tributo">
+            <th mat-header-cell *matHeaderCellDef>Tributo</th>
+            <td mat-cell *matCellDef="let l">{{ l.rotulo }} @if (visao() === 'CONSOLIDADA') { <span class="te__selo">{{ l.regime === 'ATUAL' ? 'Atual' : 'Reforma' }}</span> }</td>
+          </ng-container>
+          <ng-container matColumnDef="debitos">
+            <th mat-header-cell *matHeaderCellDef>Débitos</th>
+            <td mat-cell *matCellDef="let l">{{ moeda(l.debitos) }}</td>
+          </ng-container>
+          <ng-container matColumnDef="creditos">
+            <th mat-header-cell *matHeaderCellDef>Créditos</th>
+            <td mat-cell *matCellDef="let l">
+              {{ moeda(l.creditos) }}
+              @if (l.regime === 'REFORMA' && positivo(l.creditos)) { <span class="te__selo te__selo--ok">Apropriável</span> }
+              @if (positivo(l.creditosAguardandoLiquidacao)) {
+                <div><span class="te__selo">Aguardando liquidação (Split Payment): {{ moeda(l.creditosAguardandoLiquidacao) }}</span></div>
+              }
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="splitRetido">
+            <th mat-header-cell *matHeaderCellDef>Retido (Split)</th>
+            <td mat-cell *matCellDef="let l">{{ moeda(l.splitRetido) }}</td>
+          </ng-container>
+          <ng-container matColumnDef="saldoAPagar">
+            <th mat-header-cell *matHeaderCellDef>Saldo a pagar</th>
+            <td mat-cell *matCellDef="let l"><strong>{{ moeda(l.saldoAPagar) }}</strong></td>
+          </ng-container>
+          <ng-container matColumnDef="saldoCredor">
+            <th mat-header-cell *matHeaderCellDef>Saldo credor</th>
+            <td mat-cell *matCellDef="let l">{{ moeda(l.saldoCredor) }}</td>
+          </ng-container>
+          <tr mat-header-row *matHeaderRowDef="colunas"></tr>
+          <tr mat-row *matRowDef="let row; columns: colunas" class="te__linha" matTooltip="Clique para ver a memória de cálculo" (click)="abrirMemoria(row)"></tr>
+        </table>
+      </div>
+    }
+    <p class="dl-text-muted te__aviso">{{ dados()!.avisoLegal }}</p>
+  }
+</mat-card>
