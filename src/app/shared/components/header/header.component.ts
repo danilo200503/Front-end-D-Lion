@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { filter } from 'rxjs';
 import { signal } from '@angular/core';
@@ -7,18 +7,21 @@ import { SidebarStateService } from '../../../core/services/sidebar-state.servic
 import { UsersService } from '../../../core/services/users.service';
 import { EmpresaAtivaService } from '../../../core/services/empresa-ativa.service';
 import { LogoComponent } from '../logo/logo.component';
+import { AcessibilidadeComponent } from '../acessibilidade/acessibilidade.component';
+import { AccessibilityService } from '../../../core/services/accessibility.service';
 
 @Component({
   selector: 'dl-header',
   standalone: true,
-  imports: [LogoComponent, RouterLink],
+  imports: [LogoComponent, RouterLink, AcessibilidadeComponent],
   templateUrl: './header.component.html',
   styleUrl: './header.component.scss',
 })
-export class HeaderComponent implements OnInit {
+export class HeaderComponent implements OnInit, OnDestroy {
   private readonly sidebarState = inject(SidebarStateService);
   private readonly users = inject(UsersService);
   readonly empresaAtiva = inject(EmpresaAtivaService);
+  private readonly a11y = inject(AccessibilityService);
 
   readonly titulo = signal<{ t: string; s: string }>({ t: 'D-LION', s: 'Sistema fiscal' });
 
@@ -54,7 +57,12 @@ export class HeaderComponent implements OnInit {
     return { t, s };
   }
 
+  ngOnDestroy(): void {
+    this.a11y.noCabecalho.set(false);
+  }
+
   ngOnInit(): void {
+    this.a11y.noCabecalho.set(true);
     this.empresaAtiva.carregar();
     // Traz cargo, telefone e empresa para exibir abaixo do nome.
     this.users.meuPerfil().subscribe({

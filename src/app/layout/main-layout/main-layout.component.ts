@@ -1,6 +1,7 @@
-import { Component, inject } from '@angular/core';
+import { Component, HostListener, inject } from '@angular/core';
 import { EmpresaAtivaService } from '../../core/services/empresa-ativa.service';
-import { RouterOutlet } from '@angular/router';
+import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
+import { filter } from 'rxjs';
 import { SidebarComponent } from '../../shared/components/sidebar/sidebar.component';
 import { HeaderComponent } from '../../shared/components/header/header.component';
 
@@ -13,4 +14,21 @@ import { HeaderComponent } from '../../shared/components/header/header.component
 })
 export class MainLayoutComponent {
   readonly empresaAtiva = inject(EmpresaAtivaService);
+
+  constructor(router: Router) {
+    // Ao abrir outra tela, volta ao topo (a tela anterior podia estar rolada até embaixo).
+    router.events.pipe(filter((e) => e instanceof NavigationEnd)).subscribe(() => this.irParaTopo());
+  }
+
+  /** Clicar no mesmo item do menu já aberto não navega; ainda assim leva ao topo. */
+  @HostListener('click', ['$event'])
+  aoClicar(ev: Event): void {
+    const alvo = ev.target as HTMLElement | null;
+    if (alvo?.closest('dl-sidebar a, dl-sidebar [routerLink]')) this.irParaTopo();
+  }
+
+  private irParaTopo(): void {
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+    document.querySelectorAll<HTMLElement>('.main-layout__content, .main-layout__body').forEach((e) => (e.scrollTop = 0));
+  }
 }
