@@ -90,20 +90,50 @@ export class SidebarComponent {
     { id: 'configuracoes', label: 'Configurações', icon: 'settings', route: '/configuracoes' },
   ];
 
-  /** Módulo aberto (somente um por vez, para o menu não crescer demais). */
-  readonly grupoAberto = signal<string | null>(this.grupoDaRota(this.router.url));
+  private static readonly CHAVE = 'dlion_menu_abertos';
+
+  /** Módulos abertos. Vários podem ficar abertos ao mesmo tempo; só fecham quando o usuário clica neles. */
+  readonly gruposAbertos = signal<ReadonlySet<string>>(this.carregarAbertos());
 
   constructor() {
     this.router.events
       .pipe(filter((e): e is NavigationEnd => e instanceof NavigationEnd))
       .subscribe((e) => {
         const id = this.grupoDaRota(e.urlAfterRedirects);
-        if (id) this.grupoAberto.set(id);
+        if (id && !this.gruposAbertos().has(id)) this.definirAbertos(new Set([...this.gruposAbertos(), id]));
       });
   }
 
+  estaAberto(grupo: NavGroup): boolean {
+    return this.gruposAbertos().has(grupo.id);
+  }
+
   alternar(grupo: NavGroup): void {
-    this.grupoAberto.set(this.grupoAberto() === grupo.id ? null : grupo.id);
+    const novo = new Set(this.gruposAbertos());
+    if (!novo.delete(grupo.id)) novo.add(grupo.id);
+    this.definirAbertos(novo);
+  }
+
+  private definirAbertos(ids: Set<string>): void {
+    this.gruposAbertos.set(ids);
+    try {
+      localStorage.setItem(SidebarComponent.CHAVE, JSON.stringify([...ids]));
+    } catch {
+      /* armazenamento indisponível: o menu continua funcionando sem lembrar */
+    }
+  }
+
+  private carregarAbertos(): ReadonlySet<string> {
+    const inicial = new Set<string>();
+    try {
+      const salvo = JSON.parse(localStorage.getItem(SidebarComponent.CHAVE) ?? '[]');
+      if (Array.isArray(salvo)) salvo.forEach((i) => typeof i === 'string' && inicial.add(i));
+    } catch {
+      /* ignora valor inválido */
+    }
+    const daRota = this.grupoDaRota(this.router.url);
+    if (daRota) inicial.add(daRota);
+    return inicial;
   }
 
   fecharMenuMobile(): void {

@@ -30,8 +30,8 @@
           <button
             type="button"
             class="sidebar__link sidebar__group"
-            [class.sidebar__group--open]="grupoAberto() === grupo.id"
-            [attr.aria-expanded]="grupoAberto() === grupo.id"
+            [class.sidebar__group--open]="estaAberto(grupo)"
+            [attr.aria-expanded]="estaAberto(grupo)"
             (click)="alternar(grupo)"
           >
             <span class="material-icons">{{ grupo.icon }}</span>
@@ -39,7 +39,7 @@
             <span class="material-icons sidebar__chevron">expand_more</span>
           </button>
 
-          @if (grupoAberto() === grupo.id) {
+          @if (estaAberto(grupo)) {
             <ul class="sidebar__sub">
               @for (item of grupo.children; track item.label) {
                 <li>
