@@ -1,2 +1,4 @@
 <router-outlet></router-outlet>
-<dl-acessibilidade></dl-acessibilidade>
+@if (!a11y.noCabecalho()) {
+  <dl-acessibilidade [flutuante]="true"></dl-acessibilidade>
+}

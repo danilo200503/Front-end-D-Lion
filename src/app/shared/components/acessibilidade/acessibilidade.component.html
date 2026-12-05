@@ -1,7 +1,8 @@
-<div class="dl-a11y">
+<div class="dl-a11y" [class.dl-a11y--flutuante]="flutuante">
   <button
     type="button"
     class="dl-a11y__botao"
+    title="Acessibilidade"
     (click)="alternarPainel()"
     aria-label="Abrir opções de acessibilidade"
     [attr.aria-expanded]="painelAberto()"
@@ -19,14 +20,24 @@
       </div>
 
       <div class="dl-a11y__secao">
-        <p class="dl-a11y__rotulo">Tamanho do texto</p>
+        <p class="dl-a11y__rotulo">Tamanho da tela e do texto <strong>{{ previaFonte() ?? a11y.escalaFonte() }}%</strong></p>
         <div class="dl-a11y__linha-fonte">
-          <button type="button" (click)="a11y.diminuirFonte()" aria-label="Diminuir fonte">A-</button>
-          <span class="dl-a11y__valor-fonte">{{ a11y.escalaFonte() }}%</span>
-          <button type="button" (click)="a11y.aumentarFonte()" aria-label="Aumentar fonte">A+</button>
+          <span class="dl-a11y__ponta dl-a11y__ponta--p">A</span>
+          <input
+            type="range"
+            class="dl-a11y__barra"
+            [min]="ESCALA_MINIMA"
+            [max]="ESCALA_MAXIMA"
+            [step]="PASSO"
+            [value]="a11y.escalaFonte()"
+            (input)="arrastarFonte($event)"
+            (change)="soltarFonte($event)"
+            aria-label="Tamanho do texto"
+          />
+          <span class="dl-a11y__ponta dl-a11y__ponta--g">A</span>
         </div>
         @if (a11y.escalaFonte() !== 100) {
-          <button type="button" class="dl-a11y__link" (click)="a11y.restaurarFonte()">Restaurar tamanho padrão</button>
+          <button type="button" class="dl-a11y__link" (click)="a11y.restaurarFonte()">Restaurar tamanho padrão (100%)</button>
         }
       </div>
 
@@ -42,6 +53,23 @@
           <input type="checkbox" [checked]="a11y.modoEscuro()" (change)="a11y.alternarModoEscuro()" />
           <span>Modo escuro</span>
         </label>
+        @if (a11y.modoEscuro() && !a11y.altoContraste()) {
+          <p class="dl-a11y__rotulo dl-a11y__rotulo--sub">Claridade do fundo</p>
+          <div class="dl-a11y__linha-fonte">
+            <span class="dl-a11y__ponta dl-a11y__ponta--escuro"></span>
+            <input
+              type="range"
+              class="dl-a11y__barra"
+              [min]="CLARIDADE_MIN"
+              [max]="CLARIDADE_MAX"
+              step="1"
+              [value]="a11y.claridadeEscuro()"
+              (input)="a11y.definirClaridadeEscuro($any($event.target).value)"
+              aria-label="Claridade do fundo no modo escuro"
+            />
+            <span class="dl-a11y__ponta dl-a11y__ponta--claro"></span>
+          </div>
+        }
       </div>
 
       <div class="dl-a11y__secao">
