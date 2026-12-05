@@ -1,6 +1,7 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { AcessibilidadeComponent } from './shared/components/acessibilidade/acessibilidade.component';
+import { AccessibilityService } from './core/services/accessibility.service';
 
 @Component({
   selector: 'dl-root',
@@ -8,4 +9,6 @@ import { AcessibilidadeComponent } from './shared/components/acessibilidade/aces
   imports: [RouterOutlet, AcessibilidadeComponent],
   templateUrl: './app.component.html',
 })
-export class AppComponent {}
+export class AppComponent {
+  readonly a11y = inject(AccessibilityService);
+}

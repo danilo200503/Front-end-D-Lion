@@ -1,14 +1,21 @@
 .dl-a11y {
+  position: relative;
+  font-family: var(--dl-font-body);
+}
+
+.dl-a11y--flutuante {
   position: fixed;
   bottom: 20px;
   right: 20px;
   z-index: 2000;
-  font-family: var(--dl-font-body);
+
+  .dl-a11y__botao { width: 48px; height: 48px; }
+  .dl-a11y__painel { top: auto; bottom: 58px; }
 }
 
 .dl-a11y__botao {
-  width: 48px;
-  height: 48px;
+  width: 38px;
+  height: 38px;
   border-radius: 50%;
   border: none;
   background: var(--dl-gold);
@@ -27,9 +34,10 @@
 
 .dl-a11y__painel {
   position: absolute;
-  bottom: 58px;
+  top: 46px;
   right: 0;
-  width: 260px;
+  z-index: 2000;
+  width: 290px;
   background: var(--dl-white);
   color: var(--dl-gray-900);
   border-radius: 14px;
@@ -76,26 +84,27 @@
   display: flex;
   align-items: center;
   gap: 10px;
-
-  button {
-    width: 32px;
-    height: 32px;
-    border-radius: 8px;
-    border: 1px solid var(--dl-gray-200);
-    background: var(--dl-gray-100);
-    font-weight: 700;
-    font-size: 13px;
-    cursor: pointer;
-
-    &:hover { border-color: var(--dl-gold); }
-  }
 }
 
-.dl-a11y__valor-fonte {
-  font-size: 13px;
-  font-weight: 600;
-  min-width: 44px;
-  text-align: center;
+.dl-a11y__rotulo strong { float: right; color: var(--dl-gold-dark); }
+.dl-a11y__rotulo--sub { margin-top: 10px; }
+
+.dl-a11y__ponta { font-weight: 700; color: var(--dl-gray-700); line-height: 1; }
+.dl-a11y__ponta--p { font-size: 11px; }
+.dl-a11y__ponta--g { font-size: 19px; }
+.dl-a11y__ponta--escuro, .dl-a11y__ponta--claro {
+  width: 14px; height: 14px; border-radius: 50%; border: 1px solid var(--dl-gray-500);
+}
+.dl-a11y__ponta--escuro { background: #1c1f26; }
+.dl-a11y__ponta--claro { background: #5a5f6b; }
+
+.dl-a11y__barra {
+  flex: 1;
+  min-width: 0;
+  height: 22px;
+  margin: 0;
+  accent-color: var(--dl-gold);
+  cursor: pointer;
 }
 
 .dl-a11y__link {
@@ -127,6 +136,7 @@
 
 .dl-a11y__opcao-cor {
   flex: 1;
+  color: var(--dl-gray-900);
   padding: 7px 8px;
   border-radius: 8px;
   border: 1px solid var(--dl-gray-200);
@@ -161,6 +171,7 @@
 
 @media (max-width: 420px) {
   .dl-a11y__painel {
-    width: calc(100vw - 40px);
+    width: min(290px, calc(100vw - 24px));
+    right: -60px;
   }
 }

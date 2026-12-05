@@ -91,6 +91,43 @@ body.dl-a11y-escuro {
 
   background: var(--dl-gray-100);
   color: var(--dl-gray-900);
+  color-scheme: dark;
+
+  /* Componentes do Angular Material seguem as mesmas cores do modo escuro. */
+  --mdc-elevated-card-container-color: var(--dl-white);
+  --mdc-outlined-card-container-color: var(--dl-white);
+  --mdc-outlined-card-outline-color: var(--dl-gray-200);
+  --mat-card-subtitle-text-color: var(--dl-gray-500);
+  --mdc-dialog-container-color: var(--dl-white);
+  --mdc-dialog-subhead-color: var(--dl-gray-900);
+  --mdc-dialog-supporting-text-color: var(--dl-gray-700);
+  --mat-select-panel-background-color: var(--dl-white);
+  --mat-select-enabled-trigger-text-color: var(--dl-gray-900);
+  --mat-option-label-text-color: var(--dl-gray-900);
+  --mat-menu-container-color: var(--dl-white);
+  --mat-menu-item-label-text-color: var(--dl-gray-900);
+  --mat-table-background-color: var(--dl-white);
+  --mat-table-header-headline-color: var(--dl-gray-900);
+  --mat-table-row-item-label-text-color: var(--dl-gray-900);
+  --mdc-filled-text-field-container-color: var(--dl-gray-100);
+  --mdc-filled-text-field-input-text-color: var(--dl-gray-900);
+  --mdc-filled-text-field-label-text-color: var(--dl-gray-500);
+  --mdc-outlined-text-field-input-text-color: var(--dl-gray-900);
+  --mdc-outlined-text-field-label-text-color: var(--dl-gray-500);
+  --mdc-outlined-text-field-outline-color: var(--dl-gray-200);
+  --mat-form-field-disabled-input-text-placeholder-color: var(--dl-gray-500);
+  --mdc-list-list-item-label-text-color: var(--dl-gray-900);
+  --mat-expansion-container-background-color: var(--dl-white);
+  --mat-expansion-header-text-color: var(--dl-gray-900);
+  --mat-tab-header-label-text-color: var(--dl-gray-700);
+  --mat-stepper-container-color: var(--dl-white);
+  --mat-snack-bar-container-color: var(--dl-gray-200);
+  --mat-snack-bar-supporting-text-color: var(--dl-gray-900);
+  --mat-sidenav-container-background-color: var(--dl-white);
+
+  select, input, textarea, button { color: inherit; }
+  select option { background: var(--dl-white); color: var(--dl-gray-900); }
+  .mat-mdc-card, .mat-mdc-dialog-surface, .mat-mdc-table { background-color: var(--dl-white); color: var(--dl-gray-900); }
 }
 
 body.dl-a11y-alto-contraste {
