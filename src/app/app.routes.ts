@@ -145,6 +145,10 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'pre-emissao',
+        loadChildren: () => import('./features/pre-emissao/pre-emissao.routes').then((m) => m.PRE_EMISSAO_ROUTES),
+      },
+      {
         path: 'plano-tributario',
         loadChildren: () =>
           import('./features/plano-tributario/plano-tributario.routes').then(
