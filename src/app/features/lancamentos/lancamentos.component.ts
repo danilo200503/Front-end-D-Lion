@@ -1,3 +1,4 @@
+import { Router } from '@angular/router';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatCardModule } from '@angular/material/card';
@@ -9,7 +10,6 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { LancamentosService } from '../../core/services/lancamentos.service';
 import { LancamentoFiscal, LancamentoFiscalPayload } from '../../core/models/lancamento.model';
-import { LancamentoFormDialogComponent } from './components/lancamento-form-dialog.component';
 import { ConfirmDialogComponent } from '../../shared/components/confirm-dialog/confirm-dialog.component';
 
 @Component({
@@ -31,6 +31,7 @@ import { ConfirmDialogComponent } from '../../shared/components/confirm-dialog/c
 export class LancamentosComponent implements OnInit {
   private readonly lancamentosService = inject(LancamentosService);
   private readonly dialog = inject(MatDialog);
+  private readonly router = inject(Router);
   private readonly snackBar = inject(MatSnackBar);
 
   readonly carregando = signal(true);
@@ -60,18 +61,7 @@ export class LancamentosComponent implements OnInit {
   }
 
   abrirNovoLancamento(): void {
-    const ref = this.dialog.open(LancamentoFormDialogComponent, { width: '480px' });
-    ref.afterClosed().subscribe((payload: LancamentoFiscalPayload | undefined) => {
-      if (!payload) return;
-
-      this.lancamentosService.criar(payload).subscribe({
-        next: () => {
-          this.snackBar.open('Lançamento registrado com sucesso.', 'Fechar', { duration: 3000 });
-          this.carregar();
-        },
-        error: (e: Error) => this.snackBar.open(`Erro: ${e.message}`, 'Fechar', { duration: 4000 }),
-      });
-    });
+    this.router.navigate(['/lancamentos/novo']);
   }
 
   excluirLancamento(lancamento: LancamentoFiscal): void {

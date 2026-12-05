@@ -1,3 +1,4 @@
+import { Router } from '@angular/router';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatCardModule } from '@angular/material/card';
@@ -13,7 +14,6 @@ import {
   RecebimentoAntecipadoPayload,
   StatusRecebimento,
 } from '../../core/models/recebimento-antecipado.model';
-import { RecebimentoFormDialogComponent } from './components/recebimento-form-dialog.component';
 import { ConfirmDialogComponent } from '../../shared/components/confirm-dialog/confirm-dialog.component';
 
 @Component({
@@ -26,6 +26,7 @@ import { ConfirmDialogComponent } from '../../shared/components/confirm-dialog/c
 export class RecebimentosAntecipadosComponent implements OnInit {
   private readonly service = inject(RecebimentosAntecipadosService);
   private readonly dialog = inject(MatDialog);
+  private readonly router = inject(Router);
   private readonly snackBar = inject(MatSnackBar);
 
   readonly carregando = signal(true);
@@ -58,17 +59,7 @@ export class RecebimentosAntecipadosComponent implements OnInit {
   }
 
   novo(): void {
-    const ref = this.dialog.open(RecebimentoFormDialogComponent, { width: '480px' });
-    ref.afterClosed().subscribe((payload: RecebimentoAntecipadoPayload | undefined) => {
-      if (!payload) return;
-      this.service.criar(payload).subscribe({
-        next: () => {
-          this.snackBar.open('Recebimento antecipado registrado.', 'Fechar', { duration: 3000 });
-          this.carregar();
-        },
-        error: (e: Error) => this.snackBar.open(`Erro: ${e.message}`, 'Fechar', { duration: 4000 }),
-      });
-    });
+    this.router.navigate(['/recebimentos-antecipados/novo']);
   }
 
   mudarStatus(item: RecebimentoAntecipado, status: StatusRecebimento): void {

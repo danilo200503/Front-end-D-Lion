@@ -1,3 +1,4 @@
+import { Router } from '@angular/router';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
@@ -15,7 +16,6 @@ import { BillingService } from '../../core/services/billing.service';
 import { ClientesService } from '../../core/services/clientes.service';
 import { Cobranca, CobrancaPayload, StatusCobranca } from '../../core/models/cobranca.model';
 import { Cliente } from '../../core/models/cliente.model';
-import { CobrancaFormDialogComponent } from './components/cobranca-form-dialog.component';
 import { ConfirmDialogComponent } from '../../shared/components/confirm-dialog/confirm-dialog.component';
 
 @Component({
@@ -42,6 +42,7 @@ export class CobrancasComponent implements OnInit {
   private readonly billingService = inject(BillingService);
   private readonly clientesService = inject(ClientesService);
   private readonly dialog = inject(MatDialog);
+  private readonly router = inject(Router);
   private readonly snackBar = inject(MatSnackBar);
 
   readonly carregando = signal(true);
@@ -89,33 +90,11 @@ export class CobrancasComponent implements OnInit {
   }
 
   abrirNovaCobranca(): void {
-    const ref = this.dialog.open(CobrancaFormDialogComponent, { data: {} });
-    ref.afterClosed().subscribe((payload: CobrancaPayload | undefined) => {
-      if (!payload) return;
-
-      this.billingService.criar(payload).subscribe({
-        next: () => {
-          this.snackBar.open('Cobrança criada com sucesso.', 'Fechar', { duration: 3000 });
-          this.carregar();
-        },
-        error: (e: Error) => this.snackBar.open(`Erro: ${e.message}`, 'Fechar', { duration: 4000 }),
-      });
-    });
+    this.router.navigate(['/cobrancas/nova']);
   }
 
   editarCobranca(cobranca: Cobranca): void {
-    const ref = this.dialog.open(CobrancaFormDialogComponent, { data: { cobranca } });
-    ref.afterClosed().subscribe((payload: CobrancaPayload | undefined) => {
-      if (!payload) return;
-
-      this.billingService.atualizar(cobranca.id, payload).subscribe({
-        next: () => {
-          this.snackBar.open('Cobrança atualizada com sucesso.', 'Fechar', { duration: 3000 });
-          this.carregar();
-        },
-        error: (e: Error) => this.snackBar.open(`Erro: ${e.message}`, 'Fechar', { duration: 4000 }),
-      });
-    });
+    this.router.navigate(['/cobrancas', cobranca.id, 'editar']);
   }
 
   excluirCobranca(cobranca: Cobranca): void {
