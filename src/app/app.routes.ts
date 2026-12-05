@@ -145,6 +145,10 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'parametrizacao',
+        loadChildren: () => import('./features/parametrizacao/parametrizacao.routes').then((m) => m.PARAMETRIZACAO_ROUTES),
+      },
+      {
         path: 'pre-emissao',
         loadChildren: () => import('./features/pre-emissao/pre-emissao.routes').then((m) => m.PRE_EMISSAO_ROUTES),
       },

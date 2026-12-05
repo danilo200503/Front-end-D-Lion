@@ -6,4 +6,9 @@ export const APURACAO_ROUTES: Routes = [
     loadComponent: () => import('./apuracao.component').then((m) => m.ApuracaoComponent),
     title: 'D-LION | Apuração',
   },
+  {
+    path: 'nova',
+    loadComponent: () => import('./apuracao-nova.component').then((m) => m.ApuracaoNovaComponent),
+    title: 'D-LION | Nova apuração',
+  },
 ];

@@ -1,0 +1,122 @@
+<div class="an">
+  <div>
+    <a routerLink="/apuracao" class="an__voltar"><mat-icon>arrow_back</mat-icon> Voltar para as apurações</a>
+    <h1 class="dl-display">Nova apuração</h1>
+    <p class="dl-text-muted">Ferramenta de apoio. Valide sempre com o contador responsável antes de recolher.</p>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="calcular()" class="an__form">
+
+    <mat-card class="dl-card an__sec">
+      <h2><mat-icon>business</mat-icon> Empresa e período</h2>
+      <div class="an__grid">
+        <mat-form-field appearance="outline" class="an__s2">
+          <mat-label>Empresa</mat-label>
+          <mat-select formControlName="clienteId">
+            <mat-option value="">Sem empresa vinculada</mat-option>
+            @for (e of empresas(); track e.id) { <mat-option [value]="e.id">{{ e.empresa || e.nome }}</mat-option> }
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline"><mat-label>Competência</mat-label><input matInput type="month" formControlName="competencia" /></mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Regime tributário</mat-label>
+          <mat-select formControlName="regimeTributario">
+            <mat-option value="SIMPLES_NACIONAL">Simples Nacional</mat-option>
+            <mat-option value="LUCRO_PRESUMIDO">Lucro Presumido</mat-option>
+            <mat-option value="LUCRO_REAL">Lucro Real</mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+      @if (empresaSemPerfil()) {
+        <div class="an__aviso an__aviso--atencao">
+          <mat-icon>tune</mat-icon>
+          <span>Esta empresa ainda não foi parametrizada. <a [routerLink]="['/parametrizacao', form.controls.clienteId.value]">Parametrizar agora</a> para a apuração vir preenchida.</span>
+        </div>
+      } @else if (perfil()) {
+        <div class="an__aviso"><mat-icon>check_circle</mat-icon><span>Campos pré-preenchidos pela parametrização da empresa. Você pode alterar o que precisar.</span></div>
+      }
+    </mat-card>
+
+    <mat-card class="dl-card an__sec">
+      <h2><mat-icon>payments</mat-icon> Receitas</h2>
+      <div class="an__grid">
+        <mat-form-field appearance="outline">
+          <mat-label>Receita bruta do mês (R$)</mat-label>
+          <input matInput type="number" step="0.01" formControlName="receitaBrutaPeriodo" />
+          <mat-error>Informe a receita bruta do mês.</mat-error>
+        </mat-form-field>
+        @if (ehSimples()) {
+          <mat-form-field appearance="outline">
+            <mat-label>Receita bruta dos últimos 12 meses – RBT12 (R$)</mat-label>
+            <input matInput type="number" step="0.01" formControlName="receitaBrutaUltimos12Meses" />
+          </mat-form-field>
+        }
+      </div>
+      @if (ehSimples() && excedeLimite()) {
+        <div class="an__aviso an__aviso--erro"><mat-icon>error</mat-icon><span>RBT12 acima do limite de {{ moeda(LIMITE_SIMPLES) }}: a empresa não pode ser tributada pelo Simples Nacional.</span></div>
+      }
+    </mat-card>
+
+    @if (ehSimples()) {
+      <mat-card class="dl-card an__sec">
+        <h2><mat-icon>calculate</mat-icon> Simples Nacional</h2>
+        <div class="an__grid">
+          <mat-form-field appearance="outline">
+            <mat-label>Anexo</mat-label>
+            <mat-select formControlName="anexoSimples">@for (a of anexos; track a) { <mat-option [value]="a">Anexo {{ a }}</mat-option> }</mat-select>
+          </mat-form-field>
+          @if (anexoV()) {
+            <mat-form-field appearance="outline">
+              <mat-label>Folha de salários dos últimos 12 meses (R$)</mat-label>
+              <input matInput type="number" step="0.01" formControlName="folhaSalarios12Meses" />
+            </mat-form-field>
+          }
+        </div>
+        @if (anexoV()) {
+          <p class="dl-text-muted an__dica">
+            Fator R: se a folha de 12 meses dividida pela RBT12 for de {{ pct(LIMIAR_FATOR_R) }} ou mais, a atividade é tributada pelo Anexo III em vez do V.
+            @if (fatorR() !== null) { <strong> Fator R informado: {{ pct(fatorR()!) }} ({{ fatorR()! >= LIMIAR_FATOR_R ? 'Anexo III' : 'Anexo V' }}).</strong> }
+          </p>
+          @if (folhaSugerida() !== null) {
+            <button mat-stroked-button type="button" (click)="usarFolhaSugerida()"><mat-icon>auto_fix_high</mat-icon> Usar folha da parametrização ({{ moeda(folhaSugerida()!) }}/ano)</button>
+          }
+        }
+      </mat-card>
+
+      <mat-card class="dl-card an__sec">
+        <h2><mat-icon>savings</mat-icon> Recebimentos antecipados</h2>
+        <mat-slide-toggle formControlName="ajustarRecebimentosAntecipados">Ajustar a receita do mês por recebimentos antecipados</mat-slide-toggle>
+        @if (ajusta()) {
+          <div class="an__grid an__grid--topo">
+            <mat-form-field appearance="outline">
+              <mat-label>Regime de reconhecimento</mat-label>
+              <mat-select formControlName="regimeReconhecimento"><mat-option value="COMPETENCIA">Competência</mat-option><mat-option value="CAIXA">Caixa</mat-option></mat-select>
+            </mat-form-field>
+          </div>
+          <p class="dl-text-muted an__dica">
+            Usa os adiantamentos cadastrados em "Recebimentos antecipados". Na competência, o adiantamento recebido em outro mês sai da receita do mês e entra quando é reconhecido. No caixa, não há ajuste. Valide com o contador.
+          </p>
+        }
+      </mat-card>
+    } @else {
+      <mat-card class="dl-card an__sec">
+        <h2><mat-icon>calculate</mat-icon> Débitos e créditos do período</h2>
+        <div class="an__grid">
+          <mat-form-field appearance="outline"><mat-label>Total de débitos (R$)</mat-label><input matInput type="number" step="0.01" formControlName="totalDebitos" /></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>Total de créditos (R$)</mat-label><input matInput type="number" step="0.01" formControlName="totalCreditos" /></mat-form-field>
+        </div>
+        <div class="an__aviso an__aviso--atencao">
+          <mat-icon>info</mat-icon>
+          <span>Para Lucro Presumido e Lucro Real, o cálculo atual é simplificado (débitos menos créditos informados). O cálculo completo de IRPJ, CSLL, PIS e COFINS ainda será implementado.</span>
+        </div>
+      </mat-card>
+    }
+
+    <div class="an__rodape">
+      <a mat-button routerLink="/apuracao">Cancelar</a>
+      <button mat-flat-button color="primary" type="submit" [disabled]="salvando() || (ehSimples() && excedeLimite())">
+        <mat-icon>calculate</mat-icon> {{ salvando() ? 'Calculando...' : 'Calcular apuração' }}
+      </button>
+    </div>
+  </form>
+</div>

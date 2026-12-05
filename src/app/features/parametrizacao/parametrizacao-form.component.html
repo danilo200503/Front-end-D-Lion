@@ -1,0 +1,141 @@
+<div class="pf">
+  <div class="pf__header">
+    <div>
+      <a routerLink="/parametrizacao" class="pf__voltar"><mat-icon>arrow_back</mat-icon> Voltar para as empresas</a>
+      <h1 class="dl-display">{{ modoNova() ? 'Cadastrar e parametrizar empresa' : 'Parametrizar empresa' }}</h1>
+      <p class="dl-text-muted">Quanto mais completa a parametrização, menos você digita na hora da apuração.</p>
+    </div>
+  </div>
+
+  @if (carregando()) {
+    <p class="dl-text-muted">Carregando dados da empresa...</p>
+  } @else {
+    <form [formGroup]="form" (ngSubmit)="salvar()" class="pf__form">
+
+      <mat-card class="dl-card pf__sec">
+        <h2><mat-icon>badge</mat-icon> Identificação da empresa</h2>
+        <div class="pf__grid">
+          <mat-form-field appearance="outline" class="pf__s2"><mat-label>Razão social</mat-label><input matInput formControlName="razaoSocial" /><mat-error>Informe a razão social.</mat-error></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>Nome fantasia</mat-label><input matInput formControlName="nomeFantasia" /></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>CNPJ</mat-label><input matInput formControlName="cnpj" placeholder="00.000.000/0000-00" /></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>Natureza jurídica</mat-label><input matInput formControlName="naturezaJuridica" placeholder="Ex.: Sociedade Empresária Limitada" /></mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Porte</mat-label>
+            <mat-select formControlName="porte"><mat-option value="">Não informado</mat-option>@for (p of portes; track p.v) { <mat-option [value]="p.v">{{ p.r }}</mat-option> }</mat-select>
+          </mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>Data de abertura</mat-label><input matInput type="date" formControlName="dataAbertura" /></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>Inscrição estadual</mat-label><input matInput formControlName="inscricaoEstadual" /></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>Inscrição municipal</mat-label><input matInput formControlName="inscricaoMunicipal" /></mat-form-field>
+        </div>
+      </mat-card>
+
+      <mat-card class="dl-card pf__sec">
+        <h2><mat-icon>location_on</mat-icon> Endereço</h2>
+        <div class="pf__grid">
+          <mat-form-field appearance="outline"><mat-label>CEP</mat-label><input matInput formControlName="cep" /></mat-form-field>
+          <mat-form-field appearance="outline" class="pf__s2"><mat-label>Logradouro</mat-label><input matInput formControlName="logradouro" /></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>Número</mat-label><input matInput formControlName="numero" /></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>Complemento</mat-label><input matInput formControlName="complemento" /></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>Bairro</mat-label><input matInput formControlName="bairro" /></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>Município</mat-label><input matInput formControlName="municipio" /></mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>UF</mat-label>
+            <mat-select formControlName="uf"><mat-option value="">—</mat-option>@for (u of ufs; track u) { <mat-option [value]="u">{{ u }}</mat-option> }</mat-select>
+          </mat-form-field>
+        </div>
+      </mat-card>
+
+      <mat-card class="dl-card pf__sec">
+        <h2><mat-icon>work</mat-icon> Atividade</h2>
+        <div class="pf__grid">
+          <mat-form-field appearance="outline" class="pf__s2">
+            <mat-label>Tipo de atividade</mat-label>
+            <mat-select formControlName="tipoAtividade"><mat-option value="">Não informado</mat-option>@for (a of atividades; track a.v) { <mat-option [value]="a.v">{{ a.r }}</mat-option> }</mat-select>
+          </mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>CNAE principal</mat-label><input matInput formControlName="cnaePrincipal" placeholder="0000-0/00" /></mat-form-field>
+          <mat-form-field appearance="outline" class="pf__s3"><mat-label>CNAEs secundários (um por linha)</mat-label><textarea matInput rows="3" formControlName="cnaesSecundarios"></textarea></mat-form-field>
+          <mat-form-field appearance="outline" class="pf__s3"><mat-label>Descrição da atividade</mat-label><textarea matInput rows="2" formControlName="descricaoAtividade"></textarea></mat-form-field>
+        </div>
+      </mat-card>
+
+      <mat-card class="dl-card pf__sec">
+        <h2><mat-icon>account_balance</mat-icon> Regime tributário e apuração</h2>
+        <p class="dl-text-muted pf__dica">Estes campos pré-preenchem a tela de apuração.</p>
+        <div class="pf__grid">
+          <mat-form-field appearance="outline">
+            <mat-label>Regime tributário</mat-label>
+            <mat-select formControlName="regimeTributario">@for (r of regimes; track r.v) { <mat-option [value]="r.v">{{ r.r }}</mat-option> }</mat-select>
+          </mat-form-field>
+          @if (regime() === 'SIMPLES_NACIONAL') {
+            <mat-form-field appearance="outline">
+              <mat-label>Anexo do Simples Nacional</mat-label>
+              <mat-select formControlName="anexoSimples"><mat-option value="">Não informado</mat-option>@for (a of anexos; track a) { <mat-option [value]="a">Anexo {{ a }}</mat-option> }</mat-select>
+            </mat-form-field>
+            <mat-form-field appearance="outline"><mat-label>Optante pelo Simples desde</mat-label><input matInput type="date" formControlName="optanteSimplesDesde" /></mat-form-field>
+          }
+          <mat-form-field appearance="outline">
+            <mat-label>Periodicidade da apuração</mat-label>
+            <mat-select formControlName="periodicidadeApuracao"><mat-option value="MENSAL">Mensal</mat-option><mat-option value="TRIMESTRAL">Trimestral</mat-option></mat-select>
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Regime de reconhecimento da receita</mat-label>
+            <mat-select formControlName="regimeReconhecimento"><mat-option value="COMPETENCIA">Competência</mat-option><mat-option value="CAIXA">Caixa</mat-option></mat-select>
+          </mat-form-field>
+        </div>
+        <div class="pf__toggles">
+          @if (regime() === 'SIMPLES_NACIONAL') {
+            <mat-slide-toggle formControlName="optanteSimplesHibrido">Simples híbrido (ICMS/ISS recolhidos fora do DAS)</mat-slide-toggle>
+          }
+          <mat-slide-toggle formControlName="ajustaRecebimentosAntecipados">Ajustar a receita por recebimentos antecipados na apuração</mat-slide-toggle>
+        </div>
+      </mat-card>
+
+      <mat-card class="dl-card pf__sec">
+        <h2><mat-icon>receipt_long</mat-icon> Tributos incidentes</h2>
+        <p class="dl-text-muted pf__dica">Informativos por enquanto: serão usados pelos cálculos de Lucro Presumido e Lucro Real quando forem implementados.</p>
+        <div class="pf__toggles">
+          <mat-slide-toggle formControlName="contribuinteIcms">Contribuinte de ICMS</mat-slide-toggle>
+          <mat-slide-toggle formControlName="contribuinteIss">Contribuinte de ISS</mat-slide-toggle>
+          <mat-slide-toggle formControlName="retemIss">Retém ISS de terceiros</mat-slide-toggle>
+          <mat-slide-toggle formControlName="substituicaoTributaria">Sujeito à substituição tributária</mat-slide-toggle>
+          <mat-slide-toggle formControlName="desoneracaoFolha">Desoneração da folha (CPRB)</mat-slide-toggle>
+        </div>
+        <div class="pf__grid">
+          <mat-form-field appearance="outline"><mat-label>Alíquota de ISS do município (%)</mat-label><input matInput type="number" step="0.01" formControlName="aliquotaIssPercentual" /></mat-form-field>
+          @if (regime() !== 'SIMPLES_NACIONAL') {
+            <mat-form-field appearance="outline">
+              <mat-label>PIS/COFINS</mat-label>
+              <mat-select formControlName="pisCofinsRegime"><mat-option value="">Não informado</mat-option><mat-option value="CUMULATIVO">Cumulativo</mat-option><mat-option value="NAO_CUMULATIVO">Não cumulativo</mat-option></mat-select>
+            </mat-form-field>
+          }
+        </div>
+      </mat-card>
+
+      <mat-card class="dl-card pf__sec">
+        <h2><mat-icon>groups</mat-icon> Folha de pagamento</h2>
+        <div class="pf__grid">
+          <mat-form-field appearance="outline"><mat-label>Número de funcionários</mat-label><input matInput type="number" formControlName="numeroFuncionarios" /></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>Folha mensal média (R$)</mat-label><input matInput type="number" step="0.01" formControlName="folhaMensalMedia" /></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>Alíquota RAT (%)</mat-label><input matInput type="number" step="0.01" formControlName="aliquotaRatPercentual" /></mat-form-field>
+        </div>
+      </mat-card>
+
+      <mat-card class="dl-card pf__sec">
+        <h2><mat-icon>verified_user</mat-icon> Contador responsável</h2>
+        <div class="pf__grid">
+          <mat-form-field appearance="outline" class="pf__s2"><mat-label>Nome</mat-label><input matInput formControlName="contadorNome" /></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>CRC</mat-label><input matInput formControlName="contadorCrc" /></mat-form-field>
+          <mat-form-field appearance="outline" class="pf__s2"><mat-label>E-mail</mat-label><input matInput type="email" formControlName="contadorEmail" /></mat-form-field>
+          <mat-form-field appearance="outline" class="pf__s3"><mat-label>Observações</mat-label><textarea matInput rows="3" formControlName="observacoes"></textarea></mat-form-field>
+        </div>
+      </mat-card>
+
+      <div class="pf__rodape">
+        <a mat-button routerLink="/parametrizacao">Cancelar</a>
+        <button mat-flat-button color="primary" type="submit" [disabled]="salvando()">
+          <mat-icon>save</mat-icon> {{ salvando() ? 'Salvando...' : 'Salvar parametrização' }}
+        </button>
+      </div>
+    </form>
+  }
+</div>
