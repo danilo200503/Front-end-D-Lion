@@ -130,3 +130,10 @@ h3 { margin: 0 0 6px; font-size: 15px; }
 
 .upload-dropzone__modelo { margin-top: 10px; background: none; border: 0; color: var(--dl-gold-dark); text-decoration: underline; cursor: pointer; font-size: 13px; }
 .upload-avisos { margin-top: 12px; padding: 10px 14px; border-radius: 8px; background: #fbeccb; color: #7a5a07; font-size: 13px; ul { margin: 6px 0 0; padding-left: 18px; } }
+
+.upload-empresa { width: 100%; margin-top: 12px; }
+.upload-filtro { width: 230px; }
+.upload-history__topo { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.upload-resumo { margin-top: 14px; padding: 12px 14px; border-radius: 8px; background: #e8f3ec; font-size: 13px; ul { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; } li { display: flex; align-items: center; gap: 6px; } .material-icons { font-size: 16px; } }
+.upload-resumo .upload-resumo--alerta { color: #7a5a00; }
+.upload-history__info { display: flex; flex-direction: column; gap: 3px; align-items: flex-start; min-width: 0; }

@@ -106,7 +106,7 @@ export class RelatoriosFiscaisService {
   private docsFiltrados(d: DadosRelatorios, f: FiltrosRelatorio): FiscalDocument[] {
     const cnpj = soDigitos(d.clientes.find((c) => c.id === f.clienteId)?.cpfCnpj);
     return d.documentos.filter(
-      (x) => x.status === 'CONCLUIDO' && this.noPeriodo(x.dataEmissao ?? x.createdAt, f) && (!f.clienteId || (!!cnpj && soDigitos(x.cnpj) === cnpj))
+      (x) => x.status === 'CONCLUIDO' && this.noPeriodo(x.dataEmissao ?? x.createdAt, f) && (!f.clienteId || x.empresaIdentificada?.clienteId === f.clienteId || (!x.empresaIdentificada && !!cnpj && soDigitos(x.cnpj) === cnpj))
     );
   }
 

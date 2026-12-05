@@ -3,15 +3,26 @@ import { HttpClient } from '@angular/common/http';
 import { Observable, map, catchError, throwError } from 'rxjs';
 import { environment } from '@env/environment';
 import { ApiResponse } from '../models/api-response.model';
-import { PlanoTributario } from '../models/plano-tributario.model';
+import { ParametrosSimulacao, PlanoTributario, RespostaSimulacao } from '../models/plano-tributario.model';
 
 @Injectable({ providedIn: 'root' })
 export class PlanoTributarioService {
   private readonly http = inject(HttpClient);
   private readonly baseUrl = `${environment.apiUrl}/plano-tributario`;
 
-  gerar(clienteId: string): Observable<PlanoTributario> {
-    return this.http.post<ApiResponse<PlanoTributario>>(this.baseUrl, { clienteId }).pipe(
+  private limpar(p: ParametrosSimulacao): Record<string, unknown> {
+    return Object.fromEntries(Object.entries(p).filter(([, v]) => v !== null && v !== undefined && v !== ''));
+  }
+
+  simular(params: ParametrosSimulacao): Observable<RespostaSimulacao> {
+    return this.http.post<ApiResponse<RespostaSimulacao>>(`${this.baseUrl}/simular`, this.limpar(params)).pipe(
+      map((res) => res.data),
+      catchError((erro) => this.tratarErro(erro))
+    );
+  }
+
+  gerar(params: ParametrosSimulacao): Observable<PlanoTributario> {
+    return this.http.post<ApiResponse<PlanoTributario>>(this.baseUrl, this.limpar(params)).pipe(
       map((res) => res.data),
       catchError((erro) => this.tratarErro(erro))
     );

@@ -12,9 +12,10 @@ export class FiscalService {
 
     readonly documentos = signal<FiscalDocument[]>([]);
 
-    enviarXml(file: File): Observable<FiscalDocument[]> {
+    enviarXml(file: File, clienteId?: string): Observable<FiscalDocument[]> {
     const formData = new FormData();
     formData.append('arquivo', file, file.name);
+    if (clienteId) formData.append('clienteId', clienteId);
 
     return this.http.post<ApiResponse<FiscalDocument[]>>(`${this.baseUrl}/upload-xml`, formData).pipe(
       map((res) => res.data),
@@ -23,9 +24,10 @@ export class FiscalService {
     );
   }
 
-    enviarCsv(file: File): Observable<{ documentos: FiscalDocument[]; avisos: string[] }> {
+    enviarCsv(file: File, clienteId?: string): Observable<{ documentos: FiscalDocument[]; avisos: string[] }> {
     const formData = new FormData();
     formData.append('arquivo', file, file.name);
+    if (clienteId) formData.append('clienteId', clienteId);
 
     return this.http.post<ApiResponse<{ documentos: FiscalDocument[]; avisos: string[] }>>(`${this.baseUrl}/upload-csv`, formData).pipe(
       map((res) => res.data),

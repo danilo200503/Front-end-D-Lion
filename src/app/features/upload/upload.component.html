@@ -1,7 +1,7 @@
 <div class="upload-page">
   <div class="dl-card upload-dropzone-wrap">
     <h3>Documentos Fiscais</h3>
-    <p class="dl-text-muted">Envie os arquivos XML ou CSV das suas notas fiscais para processamento automático.</p>
+    <p class="dl-text-muted">Envie XML de notas fiscais. Para planilhas, use <a routerLink="/documentos/csv">Enviar CSV</a>. Cada documento é ligado à empresa a que se refere.</p>
 
     @if (erroCarregamento()) {
       <div class="upload-alert">
@@ -9,6 +9,15 @@
         <span>{{ erroCarregamento() }}</span>
       </div>
     }
+
+    <mat-form-field appearance="outline" class="upload-empresa">
+      <mat-label>Empresa deste envio</mat-label>
+      <mat-select [ngModel]="clienteEnvio()" (ngModelChange)="clienteEnvio.set($event)">
+        <mat-option value="">Identificar automaticamente pelo CNPJ</mat-option>
+        @for (c of clientes(); track c.id) { <mat-option [value]="c.id">{{ c.empresa || c.nome }}{{ c.cpfCnpj ? ' · ' + c.cpfCnpj : '' }}</mat-option> }
+      </mat-select>
+      <mat-hint>Deixe automático: o sistema compara o CNPJ do emitente/destinatário com seus clientes.</mat-hint>
+    </mat-form-field>
 
     <div
       class="upload-dropzone"
@@ -25,6 +34,16 @@
       </label>
       <button type="button" class="upload-dropzone__modelo" (click)="baixarModeloCsv()">Baixar modelo de CSV</button>
     </div>
+    @if (resumoUltimoEnvio.length > 0) {
+      <div class="upload-resumo">
+        <strong>Último envio, por empresa:</strong>
+        <ul>
+          @for (r of resumoUltimoEnvio; track r.nome) {
+            <li [class.upload-resumo--alerta]="!r.identificada"><span class="material-icons">{{ r.identificada ? 'domain' : 'help_outline' }}</span> {{ r.nome }} — {{ r.qtd }} nota{{ r.qtd === 1 ? '' : 's' }}{{ r.identificada ? '' : ' (empresa não cadastrada)' }}</li>
+          }
+        </ul>
+      </div>
+    }
     @if (avisosCsv().length > 0) {
       <div class="upload-avisos">
         <strong>Algumas linhas do CSV foram ignoradas:</strong>
@@ -34,7 +53,17 @@
   </div>
 
   <div class="dl-card upload-history">
-    <h3>Documentos Enviados</h3>
+    <div class="upload-history__topo">
+      <h3>Documentos Enviados</h3>
+      <mat-form-field appearance="outline" class="upload-filtro">
+        <mat-label>Filtrar por empresa</mat-label>
+        <mat-select [ngModel]="filtroEmpresa()" (ngModelChange)="filtroEmpresa.set($event)">
+          <mat-option value="">Todas</mat-option>
+          <mat-option value="sem">Sem empresa identificada</mat-option>
+          @for (c of clientes(); track c.id) { <mat-option [value]="c.id">{{ c.empresa || c.nome }}</mat-option> }
+        </mat-select>
+      </mat-form-field>
+    </div>
 
     @if (carregando()) {
       <p class="dl-text-muted">Carregando documentos...</p>
@@ -51,8 +80,9 @@
             <span class="material-icons upload-history__file-icon">description</span>
             <div class="upload-history__info">
               <span class="upload-history__name">{{ arquivo.nomeArquivo }}</span>
+              <dl-empresa-chip [doc]="arquivo"></dl-empresa-chip>
               <span class="dl-text-muted upload-history__meta">
-                {{ arquivo.empresa ?? 'Empresa não identificada' }}
+                {{ arquivo.tipoDocumento ?? 'Documento' }}{{ arquivo.numeroNota ? ' nº ' + arquivo.numeroNota : '' }}{{ arquivo.valorTotal ? ' · R$ ' + (arquivo.valorTotal | number:'1.2-2':'pt-BR') : '' }}
               </span>
             </div>
 

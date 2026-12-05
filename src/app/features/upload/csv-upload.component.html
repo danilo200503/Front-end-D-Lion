@@ -1,0 +1,87 @@
+<div class="csv">
+  <div class="csv__header">
+    <div>
+      <h1 class="dl-display">Enviar CSV de notas fiscais</h1>
+      <p class="dl-text-muted">Importe várias notas de uma só vez a partir de uma planilha. O sistema agrupa as linhas por nota e mostra a qual empresa cada uma pertence.</p>
+    </div>
+    <div class="csv__atalhos">
+      <button mat-stroked-button (click)="baixarModelo()"><mat-icon>download</mat-icon> Baixar modelo</button>
+      <a mat-stroked-button routerLink="/documentos"><mat-icon>code</mat-icon> Enviar XML</a>
+    </div>
+  </div>
+
+  <div class="csv__colunas">
+    <mat-card class="dl-card csv__envio">
+      <h2>1. Escolha a empresa e envie</h2>
+      <mat-form-field appearance="outline" class="csv__empresa">
+        <mat-label>Empresa deste CSV</mat-label>
+        <mat-select [ngModel]="clienteId()" (ngModelChange)="clienteId.set($event)">
+          <mat-option value="">Identificar automaticamente pelo CNPJ</mat-option>
+          @for (c of clientes(); track c.id) { <mat-option [value]="c.id">{{ c.empresa || c.nome }}{{ c.cpfCnpj ? ' · ' + c.cpfCnpj : '' }}</mat-option> }
+        </mat-select>
+        <mat-hint>Automático compara o CNPJ do emitente/destinatário com seus clientes.</mat-hint>
+      </mat-form-field>
+
+      <div class="csv__drop" [class.csv__drop--ativo]="arrastando()" (dragover)="$event.preventDefault(); arrastando.set(true)" (dragleave)="arrastando.set(false)" (drop)="onDrop($event)">
+        <mat-icon>table_view</mat-icon>
+        <p>Arraste o arquivo .csv aqui</p>
+        <label class="csv__btn">{{ enviando() ? 'Enviando...' : 'Ou selecione arquivos' }}
+          <input type="file" multiple accept=".csv,.txt" hidden [disabled]="enviando()" (change)="onSelecionar($event)" />
+        </label>
+      </div>
+      @if (erro()) { <p class="csv__erro">{{ erro() }}</p> }
+    </mat-card>
+
+    <mat-card class="dl-card csv__guia">
+      <h2>Colunas aceitas</h2>
+      <p class="dl-text-muted">Separador ; ou , (detectado sozinho), números como 1.234,56 e datas dd/mm/aaaa. Nomes de colunas parecidos são reconhecidos.</p>
+      <ul>
+        @for (c of colunas; track c.nome) {
+          <li><code>{{ c.nome }}</code>@if (c.obrig) { <span class="csv__obrig">recomendada</span> }<br /><small class="dl-text-muted">{{ c.desc }}</small></li>
+        }
+      </ul>
+    </mat-card>
+  </div>
+
+  @if (resultados().length > 0) {
+    <mat-card class="dl-card csv__resultado">
+      <div class="csv__resultado-topo">
+        <h2>2. Resultado da importação</h2>
+        <button mat-button (click)="limpar()">Limpar</button>
+      </div>
+      <div class="csv__kpis">
+        <div><span>Notas importadas</span><strong>{{ totalNotas() }}</strong></div>
+        <div><span>Linhas ignoradas</span><strong>{{ totalAvisos() }}</strong></div>
+        <div><span>Empresas</span><strong>{{ porEmpresa().length }}</strong></div>
+      </div>
+
+      <h3>Por empresa</h3>
+      <ul class="csv__empresas">
+        @for (e of porEmpresa(); track e.nome) {
+          <li [class.csv__empresas--alerta]="!e.identificada">
+            <mat-icon>{{ e.identificada ? 'domain' : 'help_outline' }}</mat-icon>
+            <strong>{{ e.nome }}</strong>
+            <span>{{ e.qtd }} nota{{ e.qtd === 1 ? '' : 's' }} · R$ {{ e.valor | number: '1.2-2' : 'pt-BR' }}</span>
+            @if (!e.identificada) { <em>não cadastrada</em> }
+          </li>
+        }
+      </ul>
+
+      @for (r of resultados(); track $index) {
+        <div class="csv__arquivo">
+          <p><mat-icon>description</mat-icon> <strong>{{ r.arquivo }}</strong> @if (r.erro) { <span class="csv__erro">— {{ r.erro }}</span> } @else { — {{ r.documentos.length }} nota(s) }</p>
+          @for (d of r.documentos; track d.id) {
+            <div class="csv__nota">
+              <span>nº {{ d.numeroNota ?? '—' }}</span>
+              <dl-empresa-chip [doc]="d"></dl-empresa-chip>
+              <span class="dl-text-muted">R$ {{ d.valorTotal ?? 0 | number: '1.2-2' : 'pt-BR' }}</span>
+            </div>
+          }
+          @if (r.avisos.length) {
+            <div class="csv__avisos"><strong>Linhas ignoradas:</strong><ul>@for (a of r.avisos; track $index) { <li>{{ a }}</li> }</ul></div>
+          }
+        </div>
+      }
+    </mat-card>
+  }
+</div>

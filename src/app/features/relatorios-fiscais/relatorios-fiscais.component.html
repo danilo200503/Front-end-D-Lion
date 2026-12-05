@@ -1,7 +1,7 @@
 <div class="rf">
   <div class="rf__header">
     <div>
-      <h1 class="dl-display">Relatórios fiscais</h1>
+      <h1 class="dl-display">Central de relatórios</h1>
       <p class="dl-text-muted">Relatórios da atividade do sistema, em Excel (.xlsx) e PDF. Escolha a empresa e o período e exporte.</p>
     </div>
     <div class="rf__todos">
@@ -37,6 +37,7 @@
           </div>
           <h2>{{ r.titulo }}</h2>
           <p class="dl-text-muted">{{ r.descricao }}</p>
+          <a class="rf__ver" [routerLink]="['/relatorios', r.id]">Visualizar e filtrar <mat-icon>arrow_forward</mat-icon></a>
           <div class="rf__acoes">
             <button mat-flat-button color="primary" [disabled]="contagens()[r.id] === 0" (click)="exportar(r.id, 'xlsx')"><mat-icon>table_view</mat-icon> Excel</button>
             <button mat-stroked-button [disabled]="contagens()[r.id] === 0" (click)="exportar(r.id, 'pdf')"><mat-icon>picture_as_pdf</mat-icon> PDF</button>

@@ -97,7 +97,12 @@ export class ParametrizacaoFormComponent implements OnInit {
   ngOnInit(): void {
     this.form.controls.regimeTributario.valueChanges.subscribe((v) => this.regime.set(v ?? ''));
     const id = this.clienteId();
-    if (!id) return;
+    if (!id) {
+      // Vindo de um documento enviado cujo CNPJ ainda não está cadastrado.
+      const q = this.route.snapshot.queryParamMap;
+      if (q.get('cnpj') || q.get('nome')) this.form.patchValue({ cnpj: q.get('cnpj') ?? '', razaoSocial: q.get('nome') ?? '' });
+      return;
+    }
     this.service.obter(id).subscribe({
       next: ({ cliente, perfil }) => {
         if (perfil) {
