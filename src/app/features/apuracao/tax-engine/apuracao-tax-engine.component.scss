@@ -1,0 +1,15 @@
+.te { padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+.te__topo { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.te__titulo { margin: 0; font-size: 16px; }
+.te__sub { margin: 4px 0 0; font-size: 13px; }
+.te__filtros { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 14px; @media (max-width: 800px) { grid-template-columns: 1fr; } }
+.te__cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;
+  @media (max-width: 1100px) { grid-template-columns: repeat(2, 1fr); }
+  @media (max-width: 600px) { grid-template-columns: 1fr; } }
+.te__erro { color: var(--dl-danger); font-size: 13px; }
+.te__scroll { overflow-x: auto; }
+.te__table { width: 100%; th { font-size: 11px; text-transform: uppercase; color: var(--dl-gray-500); } td { font-size: 13px; } }
+.te__linha { cursor: pointer; &:hover { background: var(--dl-gray-100); } }
+.te__aviso { font-size: 12px; margin: 0; }
+.te__selo { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 9px; border-radius: 99px; background: #fbeccb; color: #7a5a07; margin-left: 6px;
+  &--ok { background: #d8f0e2; color: #1d6b3e; } }
