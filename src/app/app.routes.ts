@@ -126,6 +126,25 @@ export const routes: Routes = [
           import('./features/apuracao/apuracao.routes').then((m) => m.APURACAO_ROUTES),
       },
       {
+        path: 'saude-fiscal',
+        loadChildren: () =>
+          import('./features/saude-fiscal/saude-fiscal.routes').then((m) => m.SAUDE_FISCAL_ROUTES),
+      },
+      {
+        path: 'parametros-fiscais',
+        loadChildren: () =>
+          import('./features/parametros-fiscais/parametros-fiscais.routes').then(
+            (m) => m.PARAMETROS_FISCAIS_ROUTES
+          ),
+      },
+      {
+        path: 'recebimentos-antecipados',
+        loadChildren: () =>
+          import('./features/recebimentos-antecipados/recebimentos-antecipados.routes').then(
+            (m) => m.RECEBIMENTOS_ANTECIPADOS_ROUTES
+          ),
+      },
+      {
         path: 'plano-tributario',
         loadChildren: () =>
           import('./features/plano-tributario/plano-tributario.routes').then(

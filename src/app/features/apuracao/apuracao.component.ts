@@ -1,5 +1,6 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { ActivatedRoute, Router } from '@angular/router';
 import { MatCardModule } from '@angular/material/card';
 import { MatTableModule } from '@angular/material/table';
 import { MatIconModule } from '@angular/material/icon';
@@ -32,17 +33,27 @@ export class ApuracaoComponent implements OnInit {
   private readonly apuracaoService = inject(ApuracaoService);
   private readonly dialog = inject(MatDialog);
   private readonly snackBar = inject(MatSnackBar);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
 
   readonly carregando = signal(true);
   readonly erro = signal<string | null>(null);
   readonly apuracoes = signal<Apuracao[]>([]);
   readonly explicandoId = signal<string | null>(null);
   readonly explicacaoAberta = signal<string | null>(null);
+  readonly memoriaAberta = signal<string | null>(null);
 
   readonly colunas = ['cliente', 'competencia', 'regimeTributario', 'totalDebitos', 'totalCreditos', 'valorApurado', 'acoes'];
 
   ngOnInit(): void {
     this.carregar();
+    // O menu "Nova apuração" navega para /apuracao?nova=1
+    this.route.queryParamMap.subscribe((params) => {
+      if (params.get('nova') === '1') {
+        this.router.navigate([], { queryParams: {}, replaceUrl: true });
+        this.abrirNovaApuracao();
+      }
+    });
   }
 
   private carregar(): void {
@@ -112,6 +123,10 @@ export class ApuracaoComponent implements OnInit {
         this.snackBar.open(`Erro ao explicar: ${e.message}`, 'Fechar', { duration: 4000 });
       },
     });
+  }
+
+  alternarMemoria(a: Apuracao): void {
+    this.memoriaAberta.set(this.memoriaAberta() === a.id ? null : a.id);
   }
 
   rotuloRegime(regime: string): string {

@@ -5,6 +5,8 @@ import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/materia
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
+import { MatSelectModule } from '@angular/material/select';
+import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { Cliente, ClientePayload } from '../../../core/models/cliente.model';
 
 export interface ClienteFormDialogData {
@@ -21,6 +23,8 @@ export interface ClienteFormDialogData {
     MatFormFieldModule,
     MatInputModule,
     MatButtonModule,
+    MatSelectModule,
+    MatSlideToggleModule,
   ],
   templateUrl: './cliente-form-dialog.component.html',
 })
@@ -37,6 +41,12 @@ export class ClienteFormDialogComponent {
     cpfCnpj: [this.data?.cliente?.cpfCnpj ?? ''],
     email: [this.data?.cliente?.email ?? '', [Validators.email]],
     telefone: [this.data?.cliente?.telefone ?? ''],
+    regimeTributario: [this.data?.cliente?.regimeTributario ?? ''],
+    cnae: [this.data?.cliente?.cnae ?? ''],
+    anexoSimples: [this.data?.cliente?.anexoSimples ?? ''],
+    uf: [this.data?.cliente?.uf ?? '', [Validators.maxLength(2)]],
+    municipio: [this.data?.cliente?.municipio ?? ''],
+    optanteSimplesHibrido: [this.data?.cliente?.optanteSimplesHibrido ?? false],
   });
 
   salvar(): void {
@@ -52,6 +62,12 @@ export class ClienteFormDialogComponent {
       cpfCnpj: valores.cpfCnpj || undefined,
       email: valores.email || undefined,
       telefone: valores.telefone || undefined,
+      regimeTributario: valores.regimeTributario || undefined,
+      cnae: valores.cnae || undefined,
+      anexoSimples: valores.regimeTributario === 'SIMPLES_NACIONAL' ? valores.anexoSimples || undefined : undefined,
+      uf: valores.uf ? valores.uf.toUpperCase() : undefined,
+      municipio: valores.municipio || undefined,
+      optanteSimplesHibrido: valores.regimeTributario === 'SIMPLES_NACIONAL' ? valores.optanteSimplesHibrido : false,
     };
 
     this.dialogRef.close(payload);

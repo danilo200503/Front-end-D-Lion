@@ -1,0 +1,99 @@
+<div class="param">
+  <div class="param__header">
+    <div>
+      <h1 class="dl-display">Parâmetros fiscais</h1>
+      <p class="dl-text-muted">
+        Tabelas usadas nos cálculos, com vigência e fonte. Uma nova versão encerra a anterior; cada apuração registra qual tabela usou.
+      </p>
+    </div>
+  </div>
+
+  @if (carregando()) {
+    <p class="dl-text-muted">Carregando parâmetros...</p>
+  } @else if (erro()) {
+    <p class="param__error">{{ erro() }}</p>
+  } @else {
+    @if (pendentes() > 0) {
+      <div class="param__aviso">
+        <mat-icon>rule</mat-icon>
+        <span>
+          <strong>{{ pendentes() }}</strong> versão(ões) ainda <strong>pendente(s) de conferência</strong> por contador.
+          Confira no texto oficial antes de usar para recolher tributos.
+        </span>
+      </div>
+    }
+
+    <mat-card class="dl-card param__card">
+      <mat-form-field appearance="outline" class="param__select">
+        <mat-label>Tabela</mat-label>
+        <mat-select [value]="chaveSelecionada()" (selectionChange)="selecionarChave($event.value)">
+          @for (c of chaves(); track c) {
+            <mat-option [value]="c">{{ rotulo(c) }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <h3 class="param__sub">Versões</h3>
+      <div class="param__scroll">
+        <table class="param__table">
+          <thead>
+            <tr><th>Início</th><th>Fim</th><th>Fonte</th><th>Status</th><th></th></tr>
+          </thead>
+          <tbody>
+            @for (v of versoes(); track v.vigenciaInicio) {
+              <tr [class.param__row--on]="versaoSelecionada() === v" (click)="versaoSelecionada.set(v)">
+                <td>{{ v.vigenciaInicio | date: 'dd/MM/yyyy' : 'UTC' }}</td>
+                <td>{{ v.vigenciaFim ? (v.vigenciaFim | date: 'dd/MM/yyyy' : 'UTC') : 'em aberto' }}</td>
+                <td>{{ v.fonte }}</td>
+                <td>
+                  <span class="param__selo" [class.param__selo--ok]="v.statusConferencia === 'CONFERIDO'">
+                    {{ v.statusConferencia === 'CONFERIDO' ? 'Conferida' : 'Pendente' }}
+                  </span>
+                </td>
+                <td>
+                  @if (v.statusConferencia !== 'CONFERIDO' && v.id) {
+                    <button mat-stroked-button type="button" (click)="conferir(v); $event.stopPropagation()">Marcar conferida</button>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </mat-card>
+
+    @if (versaoSelecionada(); as v) {
+      <mat-card class="dl-card param__card">
+        <h3 class="param__sub">Conteúdo da versão de {{ v.vigenciaInicio | date: 'dd/MM/yyyy' : 'UTC' }}</h3>
+        @if (v.dados.faixas) {
+          <div class="param__scroll">
+            <table class="param__table param__table--num">
+              <thead>
+                <tr><th>Faixa</th><th>Receita bruta 12 meses até</th><th>Alíquota nominal</th><th>Parcela a deduzir</th></tr>
+              </thead>
+              <tbody>
+                @for (f of v.dados.faixas; track $index) {
+                  <tr>
+                    <td>{{ $index + 1 }}ª</td>
+                    <td>{{ moeda(f.ate) }}</td>
+                    <td>{{ f.aliquotaNominal * 100 | number: '1.2-2' }}%</td>
+                    <td>{{ moeda(f.parcelaDeduzir) }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          @if (v.dados.limiteAnual) {
+            <p class="dl-text-muted">Limite anual de receita: {{ moeda(v.dados.limiteAnual) }}</p>
+          }
+        } @else if (v.dados.limiar !== undefined) {
+          <p>Limiar do fator R: <strong>{{ v.dados.limiar * 100 | number: '1.0-2' }}%</strong> (folha de salários ÷ RBT12).</p>
+        }
+        <p class="dl-text-muted">
+          Origem: {{ v.origem === 'PADRAO_DO_CODIGO' ? 'valor padrão do sistema (ainda não gravado no banco)' : 'banco de dados' }}.
+          @if (v.conferidoPor) { Conferida por {{ v.conferidoPor }}. }
+        </p>
+      </mat-card>
+    }
+  }
+</div>

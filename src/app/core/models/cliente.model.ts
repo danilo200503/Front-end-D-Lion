@@ -5,6 +5,12 @@ export interface Cliente {
   cpfCnpj?: string;
   email?: string;
   telefone?: string;
+  regimeTributario?: string;
+  cnae?: string;
+  anexoSimples?: string;
+  uf?: string;
+  municipio?: string;
+  optanteSimplesHibrido?: boolean;
   criadoEm: string;
 }
 
@@ -14,4 +20,10 @@ export interface ClientePayload {
   cpfCnpj?: string;
   email?: string;
   telefone?: string;
+  regimeTributario?: string;
+  cnae?: string;
+  anexoSimples?: string;
+  uf?: string;
+  municipio?: string;
+  optanteSimplesHibrido?: boolean;
 }
