@@ -28,7 +28,10 @@ export class MainLayoutComponent {
   }
 
   private irParaTopo(): void {
-    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
-    document.querySelectorAll<HTMLElement>('.main-layout__content, .main-layout__body').forEach((e) => (e.scrollTop = 0));
+    // Rolagem animada (sem corte seco); quem prefere menos movimento no sistema recebe a rolagem instantânea.
+    const reduzir = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const behavior: ScrollBehavior = reduzir ? 'auto' : 'smooth';
+    window.scrollTo({ top: 0, left: 0, behavior });
+    document.querySelectorAll<HTMLElement>('.main-layout__content, .main-layout__body').forEach((e) => e.scrollTo({ top: 0, left: 0, behavior }));
   }
 }

@@ -190,3 +190,8 @@ body.dl-a11y-escala-cinza {
 .dl-form-page__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 14px; .span2 { grid-column: span 2; } }
 .dl-form-page__rodape { position: sticky; bottom: 0; display: flex; justify-content: flex-end; gap: 10px; padding: 12px 0; background: var(--dl-gray-50, #f5f6f8); }
 @media (max-width: 700px) { .dl-form-page__grid { grid-template-columns: 1fr; .span2 { grid-column: span 1; } } }
+
+/* Entrada suave do conteúdo ao trocar de tela (acompanha a rolagem animada ao topo). */
+@keyframes dl-entrada-tela { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.main-layout__body > :not(router-outlet) { animation: dl-entrada-tela 0.28s ease-out; }
+@media (prefers-reduced-motion: reduce) { .main-layout__body > :not(router-outlet) { animation: none; } }
