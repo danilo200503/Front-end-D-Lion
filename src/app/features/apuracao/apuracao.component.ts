@@ -1,6 +1,6 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ActivatedRoute, Router } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import { MatCardModule } from '@angular/material/card';
 import { MatTableModule } from '@angular/material/table';
 import { MatIconModule } from '@angular/material/icon';
@@ -9,8 +9,7 @@ import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { ApuracaoService } from '../../core/services/apuracao.service';
-import { Apuracao, ApuracaoPayload } from '../../core/models/apuracao.model';
-import { ApuracaoFormDialogComponent } from './components/apuracao-form-dialog.component';
+import { Apuracao } from '../../core/models/apuracao.model';
 import { ConfirmDialogComponent } from '../../shared/components/confirm-dialog/confirm-dialog.component';
 
 @Component({
@@ -18,6 +17,7 @@ import { ConfirmDialogComponent } from '../../shared/components/confirm-dialog/c
   standalone: true,
   imports: [
     CommonModule,
+    RouterLink,
     MatCardModule,
     MatTableModule,
     MatIconModule,
@@ -33,8 +33,6 @@ export class ApuracaoComponent implements OnInit {
   private readonly apuracaoService = inject(ApuracaoService);
   private readonly dialog = inject(MatDialog);
   private readonly snackBar = inject(MatSnackBar);
-  private readonly route = inject(ActivatedRoute);
-  private readonly router = inject(Router);
 
   readonly carregando = signal(true);
   readonly erro = signal<string | null>(null);
@@ -47,13 +45,6 @@ export class ApuracaoComponent implements OnInit {
 
   ngOnInit(): void {
     this.carregar();
-    // O menu "Nova apuração" navega para /apuracao?nova=1
-    this.route.queryParamMap.subscribe((params) => {
-      if (params.get('nova') === '1') {
-        this.router.navigate([], { queryParams: {}, replaceUrl: true });
-        this.abrirNovaApuracao();
-      }
-    });
   }
 
   private carregar(): void {
@@ -67,21 +58,6 @@ export class ApuracaoComponent implements OnInit {
         this.erro.set(e.message);
         this.carregando.set(false);
       },
-    });
-  }
-
-  abrirNovaApuracao(): void {
-    const ref = this.dialog.open(ApuracaoFormDialogComponent, { width: '480px' });
-    ref.afterClosed().subscribe((payload: ApuracaoPayload | undefined) => {
-      if (!payload) return;
-
-      this.apuracaoService.criar(payload).subscribe({
-        next: () => {
-          this.snackBar.open('Apuração calculada com sucesso.', 'Fechar', { duration: 3000 });
-          this.carregar();
-        },
-        error: (e: Error) => this.snackBar.open(`Erro: ${e.message}`, 'Fechar', { duration: 4000 }),
-      });
     });
   }
 

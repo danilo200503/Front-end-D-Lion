@@ -38,6 +38,16 @@ export class SidebarComponent {
   readonly grupos: NavGroup[] = [
     { id: 'dashboard', label: 'Dashboard', icon: 'space_dashboard', route: '/dashboard' },
     {
+      id: 'parametrizacao',
+      label: 'Parametrização',
+      icon: 'tune',
+      children: [
+        { label: 'Empresas parametrizadas', icon: 'domain', route: '/parametrizacao' },
+        { label: 'Cadastrar empresa', icon: 'add_business', route: '/parametrizacao/nova' },
+        { label: 'Tabelas fiscais', icon: 'table_chart', route: '/parametros-fiscais' },
+      ],
+    },
+    {
       id: 'documentos',
       label: 'Documentos Fiscais',
       icon: 'cloud_upload',
@@ -62,7 +72,7 @@ export class SidebarComponent {
       label: 'Apuração',
       icon: 'calculate',
       children: [
-        { label: 'Nova apuração', icon: 'add_circle', route: '/apuracao', queryParams: { nova: '1' } },
+        { label: 'Nova apuração', icon: 'add_circle', route: '/apuracao/nova' },
         { label: 'Apurações', icon: 'list_alt', route: '/apuracao' },
         { label: 'Recebimentos antecipados', icon: 'savings', route: '/recebimentos-antecipados' },
         { label: 'Lançamentos fiscais', icon: 'receipt_long', route: '/lancamentos' },
@@ -75,7 +85,6 @@ export class SidebarComponent {
       children: [
         { label: 'Saúde Fiscal', icon: 'health_and_safety', route: '/saude-fiscal' },
         { label: 'Plano Tributário', icon: 'insights', route: '/plano-tributario' },
-        { label: 'Parâmetros fiscais', icon: 'tune', route: '/parametros-fiscais' },
       ],
     },
     {

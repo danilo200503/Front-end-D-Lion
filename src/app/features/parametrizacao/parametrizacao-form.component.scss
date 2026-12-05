@@ -1,0 +1,12 @@
+.pf { display: flex; flex-direction: column; gap: 16px; max-width: 1100px; }
+.pf__voltar { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; color: var(--dl-gray-600); text-decoration: none; mat-icon { font-size: 18px; width: 18px; height: 18px; } }
+.pf__form { display: flex; flex-direction: column; gap: 16px; }
+.pf__sec { padding: 20px; h2 { display: flex; align-items: center; gap: 8px; margin: 0 0 14px; font-size: 16px; mat-icon { color: var(--dl-gold-dark); } } }
+.pf__dica { font-size: 12px; margin: -8px 0 12px; }
+.pf__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 14px; }
+.pf__s2 { grid-column: span 2; }
+.pf__s3 { grid-column: span 3; }
+.pf__toggles { display: flex; flex-direction: column; gap: 10px; margin: 4px 0 14px; }
+.pf__rodape { position: sticky; bottom: 0; display: flex; justify-content: flex-end; gap: 10px; padding: 12px 0; background: var(--dl-gray-50, #f5f6f8); }
+@media (max-width: 900px) { .pf__grid { grid-template-columns: 1fr 1fr; } .pf__s3 { grid-column: span 2; } }
+@media (max-width: 600px) { .pf__grid { grid-template-columns: 1fr; } .pf__s2, .pf__s3 { grid-column: span 1; } }
