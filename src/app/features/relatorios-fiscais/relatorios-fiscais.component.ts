@@ -1,4 +1,5 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { ConfirmacaoService } from '../../shared/components/confirm-dialog/confirmacao.service';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -22,6 +23,7 @@ import { DadosRelatorios, FiltrosRelatorio, IdRelatorio, RELATORIOS, RelatoriosF
 export class RelatoriosFiscaisComponent implements OnInit {
   private readonly service = inject(RelatoriosFiscaisService);
   private readonly snackBar = inject(MatSnackBar);
+  private readonly confirmacao = inject(ConfirmacaoService);
   readonly empresaAtiva = inject(EmpresaAtivaService);
 
   readonly relatorios = RELATORIOS;
@@ -54,6 +56,15 @@ export class RelatoriosFiscaisComponent implements OnInit {
   }
 
   exportar(id: IdRelatorio | 'todos', formato: 'xlsx' | 'pdf'): void {
+    const titulo = id === 'todos' ? 'relatório consolidado' : this.relatorios.find((r) => r.id === id)?.titulo;
+    this.confirmacao.confirmar({
+      titulo: 'Gerar relatório',
+      mensagem: `Gerar ${titulo} de "${this.nomeEmpresa()}" em ${formato === 'xlsx' ? 'XLS' : 'PDF'}?`,
+      textoConfirmar: 'Gerar',
+    }).subscribe((ok) => { if (ok) this.exportarConfirmado(id, formato); });
+  }
+
+  private exportarConfirmado(id: IdRelatorio | 'todos', formato: 'xlsx' | 'pdf'): void {
     const d = this.dados();
     if (!d) return;
     const f = this.filtros();

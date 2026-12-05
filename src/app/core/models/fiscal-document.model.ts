@@ -100,3 +100,15 @@ export interface FiscalAnalysisHistorico {
   createdAt: string;
   document: FiscalDocument;
 }
+
+export interface CampoCsv { id: string; rotulo: string; grupo: string; recomendado?: boolean }
+
+export interface AnaliseCsv {
+  delimitador: string;
+  linhaCabecalho: number;
+  colunas: string[];
+  amostra: string[][];
+  totalLinhas: number;
+  sugestao: Record<string, string>;
+  campos: CampoCsv[];
+}

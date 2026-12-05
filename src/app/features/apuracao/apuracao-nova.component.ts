@@ -1,4 +1,5 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { ConfirmacaoService } from '../../shared/components/confirm-dialog/confirmacao.service';
 import { CommonModule } from '@angular/common';
 import { EmpresaAtivaService } from '../../core/services/empresa-ativa.service';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -31,6 +32,7 @@ import { PerfilFiscal } from '../../core/models/parametrizacao.model';
 })
 export class ApuracaoNovaComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
+  private readonly confirmacao = inject(ConfirmacaoService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly apuracaoService = inject(ApuracaoService);
@@ -119,6 +121,16 @@ export class ApuracaoNovaComponent implements OnInit {
       this.form.markAllAsTouched();
       return;
     }
+    const v = this.form.getRawValue();
+    const empresa = this.empresas().find((e) => e.id === v.clienteId);
+    this.confirmacao.confirmar({
+      titulo: 'Calcular e salvar apuração',
+      mensagem: `Calcular a apuração de ${v.competencia} ${empresa ? 'da empresa "' + (empresa.empresa || empresa.nome) + '"' : ''} e salvá-la no histórico? O resultado é de apoio e deve ser conferido pelo contador.`,
+      textoConfirmar: 'Calcular',
+    }).subscribe((ok) => { if (ok) this.executarCalculo(); });
+  }
+
+  private executarCalculo(): void {
     const v = this.form.getRawValue();
     const regime = v.regimeTributario as ApuracaoPayload['regimeTributario'];
     const payload: ApuracaoPayload = {

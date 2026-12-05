@@ -54,6 +54,7 @@ export class SidebarComponent {
       children: [
         { label: 'Enviar XML', icon: 'code', route: '/documentos' },
         { label: 'Enviar CSV', icon: 'table_view', route: '/documentos/csv' },
+        { label: 'Conversor de arquivos', icon: 'transform', route: '/documentos/conversor' },
         { label: 'Análises', icon: 'fact_check', route: '/analises' },
         { label: 'Histórico', icon: 'history', route: '/historico' },
         { label: 'IA Fiscal', icon: 'psychology', route: '/ia-fiscal' },
@@ -93,7 +94,7 @@ export class SidebarComponent {
       icon: 'summarize',
       children: [
         { label: 'Central de relatórios', icon: 'dashboard_customize', route: '/relatorios' },
-        { label: 'Planilhas (Excel)', icon: 'grid_on', route: '/planilhas' },
+        { label: 'Planilhas (XLS)', icon: 'grid_on', route: '/planilhas' },
         { label: 'Documentos e score', icon: 'description', route: '/relatorios/documentos' },
         { label: 'Apurações', icon: 'calculate', route: '/relatorios/apuracoes' },
         { label: 'Recebimentos antecipados', icon: 'savings', route: '/relatorios/recebimentos' },

@@ -1,0 +1,112 @@
+<div class="cv">
+  <div class="cv__header">
+    <div>
+      <h1 class="dl-display">Conversor de arquivos</h1>
+      <p class="dl-text-muted">Tem um CSV fora do padrão, mas com todas as informações? Indique qual coluna é cada campo e importe. Sem IA: o resultado é sempre o que você conferiu na tela.</p>
+    </div>
+    <a mat-stroked-button routerLink="/documentos/csv"><mat-icon>table_view</mat-icon> Enviar CSV no padrão</a>
+  </div>
+
+  @if (empresaAtiva.ativa(); as e) {
+    <p class="cv__destino"><mat-icon>domain</mat-icon><span>Notas serão ligadas a <strong>{{ e.empresa || e.nome }}</strong>. Para outra empresa, troque a empresa ativa no topo.</span></p>
+  } @else {
+    <p class="cv__destino cv__destino--bloq"><mat-icon>lock</mat-icon><span>Selecione a empresa ativa no topo da tela para liberar o conversor.</span></p>
+  }
+
+  @if (erro()) { <p class="cv__erro">{{ erro() }}</p> }
+
+  @if (!analise()) {
+    <mat-card class="dl-card cv__envio">
+      <h2>1. Escolha o arquivo</h2>
+      <div class="cv__drop" [class.cv__drop--ativo]="arrastando()" [class.cv__drop--bloq]="!empresaAtiva.ativa()" (dragover)="$event.preventDefault(); arrastando.set(true)" (dragleave)="arrastando.set(false)" (drop)="onDrop($event)">
+        <mat-icon>transform</mat-icon>
+        <p>{{ analisando() ? 'Lendo o arquivo...' : 'Arraste o arquivo .csv aqui' }}</p>
+        <label class="cv__btn">Ou selecione o arquivo
+          <input type="file" accept=".csv,.txt" hidden [disabled]="analisando() || !empresaAtiva.ativa()" (change)="onSelecionar($event)" />
+        </label>
+      </div>
+      <p class="dl-text-muted cv__dica">Aceita separador ;  ,  ou tabulação, acentos em UTF-8 ou Latin-1, e títulos acima da tabela. XML fora do padrão será a próxima etapa.</p>
+    </mat-card>
+  } @else {
+   @if (analise(); as a) {
+    <mat-card class="dl-card cv__bloco">
+      <div class="cv__topo">
+        <h2>2. Prévia de "{{ arquivo()?.name }}"</h2>
+        <button mat-button (click)="recomecar()">Trocar arquivo</button>
+      </div>
+      <div class="cv__cab">
+        <mat-form-field appearance="outline" class="cv__linha">
+          <mat-label>Linha do cabeçalho</mat-label>
+          <input matInput type="number" min="1" [ngModel]="linhaCabecalho()" (ngModelChange)="linhaCabecalho.set($event)" />
+        </mat-form-field>
+        <button mat-stroked-button (click)="analisar()" [disabled]="analisando()"><mat-icon>refresh</mat-icon> Reler com esta linha</button>
+        <span class="dl-text-muted">{{ a.totalLinhas }} linha(s) de dados · separador "{{ a.delimitador === '\t' ? 'tab' : a.delimitador }}"</span>
+      </div>
+      <div class="cv__tabela-wrap">
+        <table class="cv__tabela">
+          <thead><tr>@for (c of a.colunas; track $index) { <th>{{ c }}</th> }</tr></thead>
+          <tbody>@for (l of a.amostra; track $index) { <tr>@for (c of a.colunas; track $index; let i = $index) { <td>{{ l[i] }}</td> }</tr> }</tbody>
+        </table>
+      </div>
+    </mat-card>
+
+    <mat-card class="dl-card cv__bloco">
+      <div class="cv__topo">
+        <h2>3. Indique cada campo</h2>
+        <div class="cv__modelos">
+          @if (modelos().length) {
+            <mat-form-field appearance="outline" class="cv__modelo-sel">
+              <mat-label>Usar modelo salvo</mat-label>
+              <mat-select (selectionChange)="aplicarModelo($event.value)">
+                @for (m of modelos(); track m.nome) { <mat-option [value]="m.nome">{{ m.nome }}</mat-option> }
+              </mat-select>
+            </mat-form-field>
+          }
+        </div>
+      </div>
+      <p class="dl-text-muted">O sistema já sugeriu o que reconheceu pelo nome e pelo conteúdo. Revise e ajuste. É preciso indicar pelo menos o <strong>número da nota</strong> ou a <strong>chave de acesso</strong>.</p>
+
+      @for (g of grupos(); track g.nome) {
+        <h3>{{ g.nome }}</h3>
+        <div class="cv__campos">
+          @for (c of g.itens; track c.id) {
+            <mat-form-field appearance="outline" [class.cv__rec]="c.recomendado">
+              <mat-label>{{ c.rotulo }}{{ c.recomendado ? ' *' : '' }}</mat-label>
+              <mat-select [ngModel]="mapeamento()[c.id]" (ngModelChange)="definir(c.id, $event)">
+                <mat-option value="">— não usar —</mat-option>
+                @for (col of a.colunas; track $index) { @if (col) { <mat-option [value]="col">{{ col }}{{ usadaPorOutro(c.id, col) ? ' (já usada)' : '' }}</mat-option> } }
+              </mat-select>
+            </mat-form-field>
+          }
+        </div>
+      }
+
+      @if (faltaObrigatorio()) { <p class="cv__erro">Indique a coluna do número da nota ou da chave de acesso.</p> }
+      @if (colunasDuplicadas().length) { <p class="cv__aviso">A mesma coluna foi usada em mais de um campo: {{ colunasDuplicadas().join(', ') }}. Confira se é isso mesmo.</p> }
+
+      <div class="cv__salvar">
+        <mat-form-field appearance="outline"><mat-label>Salvar este mapeamento como...</mat-label><input matInput [(ngModel)]="nomeModelo" placeholder="Ex.: Sistema X — relatório de notas" /></mat-form-field>
+        <button mat-stroked-button (click)="salvarModelo()" [disabled]="!nomeModelo.trim()"><mat-icon>bookmark_add</mat-icon> Salvar modelo</button>
+      </div>
+      @if (modelos().length) {
+        <div class="cv__chips">@for (m of modelos(); track m.nome) { <span class="cv__chip">{{ m.nome }} <button type="button" (click)="excluirModelo(m.nome)" aria-label="Excluir modelo"><mat-icon>close</mat-icon></button></span> }</div>
+      }
+
+      <div class="cv__acao">
+        <button mat-flat-button color="primary" [disabled]="importando() || faltaObrigatorio() || !empresaAtiva.ativa()" (click)="importar()"><mat-icon>upload</mat-icon> {{ importando() ? 'Importando...' : 'Importar notas' }}</button>
+      </div>
+    </mat-card>
+   }
+  }
+
+  @if (resultado(); as r) {
+    <mat-card class="dl-card cv__bloco">
+      <h2>4. Resultado</h2>
+      <p><strong>{{ r.documentos.length }}</strong> nota(s) importada(s) para <strong>{{ empresaAtiva.nomeAtiva() }}</strong>. <a routerLink="/documentos">Ver em Documentos fiscais</a></p>
+      @for (d of r.documentos; track d.id) {
+        <div class="cv__nota"><span>nº {{ d.numeroNota ?? '—' }}</span><dl-empresa-chip [doc]="d"></dl-empresa-chip><span class="dl-text-muted">R$ {{ d.valorTotal ?? 0 | number: '1.2-2' }}</span></div>
+      }
+      @if (r.avisos.length) { <div class="cv__avisos"><strong>Linhas ignoradas:</strong><ul>@for (x of r.avisos; track $index) { <li>{{ x }}</li> }</ul></div> }
+    </mat-card>
+  }
+</div>

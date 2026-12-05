@@ -1,4 +1,5 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { ConfirmacaoService } from '../../shared/components/confirm-dialog/confirmacao.service';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -16,7 +17,7 @@ import {
 
 const LIMITE_PREVIA = 200;
 
-/** Um relatório por página: filtros, prévia em tabela e exportação em Excel/PDF. */
+/** Um relatório por página: filtros, prévia em tabela e exportação em XLS/PDF. */
 @Component({
   selector: 'dl-relatorio-detalhe',
   standalone: true,
@@ -29,6 +30,7 @@ export class RelatorioDetalheComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly snackBar = inject(MatSnackBar);
+  private readonly confirmacao = inject(ConfirmacaoService);
   readonly empresaAtiva = inject(EmpresaAtivaService);
 
   readonly relatorios = RELATORIOS;
@@ -89,6 +91,14 @@ export class RelatorioDetalheComponent implements OnInit {
   }
 
   exportar(formato: 'xlsx' | 'pdf'): void {
+    this.confirmacao.confirmar({
+      titulo: 'Gerar relatório',
+      mensagem: `Gerar "${this.meta()?.titulo}" de "${this.nomeEmpresa()}" em ${formato === 'xlsx' ? 'XLS' : 'PDF'}?`,
+      textoConfirmar: 'Gerar',
+    }).subscribe((ok) => { if (ok) this.exportarConfirmado(formato); });
+  }
+
+  private exportarConfirmado(formato: 'xlsx' | 'pdf'): void {
     const t = this.tabela();
     if (!t || t.linhas.length === 0) {
       this.snackBar.open('Não há registros para os filtros escolhidos.', 'Fechar', { duration: 3500 });

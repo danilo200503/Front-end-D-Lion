@@ -1,4 +1,5 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { ConfirmacaoService } from '../../shared/components/confirm-dialog/confirmacao.service';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MatCardModule } from '@angular/material/card';
@@ -37,6 +38,7 @@ export class PlanoTributarioComponent implements OnInit {
   private readonly clientesService = inject(ClientesService);
   private readonly dialog = inject(MatDialog);
   private readonly snackBar = inject(MatSnackBar);
+  private readonly confirmacao = inject(ConfirmacaoService);
 
   readonly rotuloRegime = ROTULO_REGIME;
   readonly clientes = signal<Cliente[]>([]);
@@ -109,6 +111,14 @@ export class PlanoTributarioComponent implements OnInit {
 
   salvarPlano(): void {
     if (!this.clienteId()) return;
+    this.confirmacao.confirmar({
+      titulo: 'Salvar plano tributário',
+      mensagem: `Salvar este plano no histórico${this.incluirIA() ? ' e gerar a análise por IA (consome 1 uso da cota mensal)' : ''}?`,
+      textoConfirmar: 'Salvar',
+    }).subscribe((ok) => { if (ok) this.executarSalvar(); });
+  }
+
+  private executarSalvar(): void {
     this.salvando.set(true);
     this.erro.set(null);
     this.planoService.gerar({ ...this.parametros(), incluirIA: this.incluirIA() }).subscribe({

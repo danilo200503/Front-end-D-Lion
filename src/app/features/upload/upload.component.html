@@ -30,7 +30,6 @@
         {{ enviando() ? 'Enviando...' : 'Ou clique para selecionar XML ou CSV' }}
         <input type="file" multiple accept=".xml,.csv" hidden [disabled]="enviando() || !empresaAtiva.ativa()" (change)="onFileSelected($event)" />
       </label>
-      <button type="button" class="upload-dropzone__modelo" (click)="baixarModeloCsv()">Baixar modelo de CSV</button>
     </div>
     @if (resumoUltimoEnvio.length > 0) {
       <div class="upload-resumo">

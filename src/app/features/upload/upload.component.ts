@@ -1,4 +1,5 @@
 import { Component, OnInit, signal, inject } from '@angular/core';
+import { ConfirmacaoService } from '../../shared/components/confirm-dialog/confirmacao.service';
 import { CommonModule } from '@angular/common';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
@@ -23,6 +24,7 @@ import { FiscalDocument, FiscalDocumentStatus } from '../../core/models/fiscal-d
 export class UploadComponent implements OnInit {
   private readonly fiscalService = inject(FiscalService);
   private readonly snackBar = inject(MatSnackBar);
+  private readonly confirmacao = inject(ConfirmacaoService);
   private readonly dialog = inject(MatDialog);
   readonly empresaAtiva = inject(EmpresaAtivaService);
 
@@ -98,22 +100,6 @@ export class UploadComponent implements OnInit {
 
   readonly avisosCsv = signal<string[]>([]);
 
-  /** Modelo de CSV (uma linha por item; notas são agrupadas pelo número/chave). */
-  baixarModeloCsv(): void {
-    const cabecalho = 'numero;serie;data_emissao;tipo;emitente;emitente_cnpj;uf_emitente;municipio;destinatario;destinatario_documento;uf_destinatario;item_descricao;item_codigo;ncm;cfop;cst;item_quantidade;item_valor;icms;pis;cofins;valor_total';
-    const linhas = [
-      '1042;1;12/11/2026;NFE;Empresa Exemplo Ltda;11222333000181;BA;Salvador;Cliente Exemplo;52998224725;SP;Caixa térmica 20L;001;39231090;6102;102;10;450,00;0;7,43;34,20;570,00',
-      '1042;1;12/11/2026;NFE;Empresa Exemplo Ltda;11222333000181;BA;Salvador;Cliente Exemplo;52998224725;SP;Isopor 50x50;002;39211100;6102;102;4;120,00;0;1,98;9,12;570,00',
-    ];
-    const blob = new Blob(['\uFEFF' + [cabecalho, ...linhas].join('\r\n')], { type: 'text/csv;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'modelo-notas-fiscais.csv';
-    a.click();
-    URL.revokeObjectURL(url);
-  }
-
   excluir(doc: FiscalDocument): void {
     this.dialog.open(ConfirmDialogComponent, {
       data: {
@@ -132,6 +118,19 @@ export class UploadComponent implements OnInit {
   }
 
   private enviarArquivos(files: File[]): void {
+    const aceitos = files.filter((f) => /\.(xml|csv)$/i.test(f.name));
+    if (!this.empresaAtiva.ativaId() || aceitos.length === 0) {
+      this.enviarArquivosConfirmado(files); // só mostra o erro adequado
+      return;
+    }
+    this.confirmacao.confirmar({
+      titulo: 'Enviar arquivos',
+      mensagem: `Enviar ${aceitos.length} arquivo(s) (${aceitos.map((a) => a.name).join(', ')}) para a empresa "${this.empresaAtiva.nomeAtiva()}"?`,
+      textoConfirmar: 'Enviar',
+    }).subscribe((ok) => { if (ok) this.enviarArquivosConfirmado(files); });
+  }
+
+  private enviarArquivosConfirmado(files: File[]): void {
     const clienteId = this.empresaAtiva.ativaId();
     if (!clienteId) {
       this.erroCarregamento.set('Selecione a empresa ativa (no topo da tela) antes de enviar arquivos.');

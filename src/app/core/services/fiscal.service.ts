@@ -4,7 +4,7 @@ import { Observable, map, catchError, throwError, tap } from 'rxjs';
 import { environment } from '@env/environment';
 import { EmpresaAtivaService } from './empresa-ativa.service';
 import { ApiResponse } from '../models/api-response.model';
-import { FiscalDocument, FiscalAnalysisHistorico } from '../models/fiscal-document.model';
+import { AnaliseCsv, FiscalDocument, FiscalAnalysisHistorico } from '../models/fiscal-document.model';
 
 @Injectable({ providedIn: 'root' })
 export class FiscalService {
@@ -26,10 +26,23 @@ export class FiscalService {
     );
   }
 
-    enviarCsv(file: File, clienteId?: string): Observable<{ documentos: FiscalDocument[]; avisos: string[] }> {
+    /** Lê um CSV fora do padrão e devolve colunas, amostra e sugestão de mapeamento (não grava nada). */
+    analisarCsv(file: File, linhaCabecalho?: number): Observable<AnaliseCsv> {
+    const formData = new FormData();
+    formData.append('arquivo', file, file.name);
+    if (linhaCabecalho) formData.append('linhaCabecalho', String(linhaCabecalho));
+    return this.http.post<ApiResponse<AnaliseCsv>>(`${this.baseUrl}/csv/analisar`, formData).pipe(
+      map((res) => res.data),
+      catchError((erro) => this.tratarErro(erro))
+    );
+  }
+
+    enviarCsv(file: File, clienteId?: string, opcoes?: { mapeamento?: Record<string, string>; linhaCabecalho?: number }): Observable<{ documentos: FiscalDocument[]; avisos: string[] }> {
     const formData = new FormData();
     formData.append('arquivo', file, file.name);
     if (clienteId) formData.append('clienteId', clienteId);
+    if (opcoes?.mapeamento) formData.append('mapeamento', JSON.stringify(opcoes.mapeamento));
+    if (opcoes?.linhaCabecalho) formData.append('linhaCabecalho', String(opcoes.linhaCabecalho));
 
     return this.http.post<ApiResponse<{ documentos: FiscalDocument[]; avisos: string[] }>>(`${this.baseUrl}/upload-csv`, formData).pipe(
       map((res) => res.data),
