@@ -13,6 +13,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { ApuracaoTaxEngineComponent } from './tax-engine/apuracao-tax-engine.component';
 import { ApuracaoService } from '../../core/services/apuracao.service';
 import { ClientesService } from '../../core/services/clientes.service';
 import { ParametrizacaoService } from '../../core/services/parametrizacao.service';
@@ -25,7 +26,7 @@ import { PerfilFiscal } from '../../core/models/parametrizacao.model';
   standalone: true,
   imports: [
     CommonModule, ReactiveFormsModule, RouterLink, MatCardModule, MatIconModule, MatButtonModule,
-    MatFormFieldModule, MatInputModule, MatSelectModule, MatSlideToggleModule, MatSnackBarModule,
+    MatFormFieldModule, MatInputModule, MatSelectModule, MatSlideToggleModule, MatSnackBarModule, ApuracaoTaxEngineComponent,
   ],
   templateUrl: './apuracao-nova.component.html',
   styleUrl: './apuracao-nova.component.scss',
