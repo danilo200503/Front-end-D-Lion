@@ -1,0 +1,191 @@
+<div class="pe">
+  <div class="pe__header">
+    <div>
+      <h1 class="dl-display">Pré-emissão e conferência de notas</h1>
+      <p class="dl-text-muted">
+        Parametrize a empresa, monte o rascunho da nota e deixe o sistema (regras fixas + IA) conferir antes de emitir.
+      </p>
+    </div>
+    @if (emissor() && !editandoEmissor()) {
+      <button mat-flat-button color="primary" (click)="novaNota()"><mat-icon>add</mat-icon> Nova nota</button>
+    }
+  </div>
+
+  <div class="pe__aviso dl-card">
+    <mat-icon>info</mat-icon>
+    <span>
+      Esta área <strong>não emite nota fiscal</strong>. O rascunho não tem validade fiscal: ele serve para conferir os dados antes de emitir no sistema oficial.
+      As regras de conferência estão com status <strong>PENDENTE de conferência</strong> por contador.
+    </span>
+  </div>
+
+  @if (carregando()) {
+    <p class="dl-text-muted">Carregando...</p>
+  } @else {
+    <mat-card class="dl-card pe__card">
+      <div class="pe__card-head">
+        <h2><mat-icon>business</mat-icon> Empresa emissora</h2>
+        @if (emissor() && !editandoEmissor()) {
+          <button mat-stroked-button (click)="editandoEmissor.set(true)"><mat-icon>edit</mat-icon> Editar</button>
+        }
+      </div>
+
+      @if (editandoEmissor()) {
+        <form [formGroup]="emissorForm" (ngSubmit)="salvarEmissor()" class="pe__grid">
+          <mat-form-field appearance="outline" class="pe__span2"><mat-label>Razão social</mat-label><input matInput formControlName="razaoSocial" /></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>CNPJ</mat-label><input matInput formControlName="cnpj" /></mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Regime tributário</mat-label>
+            <mat-select formControlName="regimeTributario">
+              @for (r of regimes; track r.v) { <mat-option [value]="r.v">{{ r.r }}</mat-option> }
+            </mat-select>
+          </mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>UF</mat-label><input matInput formControlName="uf" maxlength="2" /></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>Município</mat-label><input matInput formControlName="municipio" /></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>Inscrição estadual</mat-label><input matInput formControlName="inscricaoEstadual" /></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>Inscrição municipal</mat-label><input matInput formControlName="inscricaoMunicipal" /></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>CNAE</mat-label><input matInput formControlName="cnae" /></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>Série</mat-label><input matInput formControlName="serie" /></mat-form-field>
+          <div class="pe__actions pe__span2">
+            <button mat-flat-button color="primary" type="submit">Salvar parametrização</button>
+            @if (emissor()) { <button mat-button type="button" (click)="editandoEmissor.set(false)">Cancelar</button> }
+          </div>
+        </form>
+      } @else if (emissor()) {
+        @let e = emissor()!;
+        <div class="pe__resumo">
+          <div><span>Razão social</span><strong>{{ e.razaoSocial }}</strong></div>
+          <div><span>CNPJ</span><strong>{{ e.cnpj }}</strong></div>
+          <div><span>Regime</span><strong>{{ e.regimeTributario.replace('_', ' ') }}</strong></div>
+          <div><span>Local</span><strong>{{ e.municipio }}/{{ e.uf }}</strong></div>
+        </div>
+      }
+    </mat-card>
+
+    @if (emissor() && !editandoEmissor()) {
+      @if (editorAberto()) {
+        <mat-card class="dl-card pe__card">
+          <div class="pe__card-head">
+            <h2><mat-icon>edit_note</mat-icon> {{ notaAtualId() ? 'Editar rascunho' : 'Novo rascunho' }}</h2>
+            <button mat-button (click)="editorAberto.set(false)">Fechar</button>
+          </div>
+          <form [formGroup]="notaForm" (ngSubmit)="salvarNota()">
+            <div class="pe__grid">
+              <mat-form-field appearance="outline">
+                <mat-label>Tipo de nota</mat-label>
+                <mat-select formControlName="tipo">
+                  <mat-option value="NFE">NF-e (produtos)</mat-option>
+                  <mat-option value="NFSE">NFS-e (serviços)</mat-option>
+                </mat-select>
+              </mat-form-field>
+              <mat-form-field appearance="outline" class="pe__span2"><mat-label>Natureza da operação</mat-label><input matInput formControlName="naturezaOperacao" placeholder="Ex.: Venda de mercadoria" /></mat-form-field>
+              <mat-form-field appearance="outline"><mat-label>Data de emissão</mat-label><input matInput type="date" formControlName="dataEmissao" /></mat-form-field>
+              <mat-form-field appearance="outline" class="pe__span2"><mat-label>Destinatário / tomador</mat-label><input matInput formControlName="destinatarioNome" /></mat-form-field>
+              <mat-form-field appearance="outline"><mat-label>CPF/CNPJ do destinatário</mat-label><input matInput formControlName="destinatarioDocumento" /></mat-form-field>
+              @if (ehNfe) {
+                <mat-form-field appearance="outline"><mat-label>UF do destinatário</mat-label><input matInput formControlName="ufDestino" maxlength="2" /></mat-form-field>
+              }
+            </div>
+
+            <h3 class="pe__sub">Itens</h3>
+            <div formArrayName="itens" class="pe__itens">
+              @for (g of itens.controls; track $index) {
+                <div class="pe__item" [formGroupName]="$index">
+                  <mat-form-field appearance="outline" class="pe__span3"><mat-label>Descrição</mat-label><input matInput formControlName="descricao" /></mat-form-field>
+                  <mat-form-field appearance="outline"><mat-label>{{ ehNfe ? 'NCM (8 dígitos)' : 'Código do serviço' }}</mat-label><input matInput formControlName="codigo" /></mat-form-field>
+                  @if (ehNfe) {
+                    <mat-form-field appearance="outline"><mat-label>CFOP</mat-label><input matInput formControlName="cfop" maxlength="4" /></mat-form-field>
+                    <mat-form-field appearance="outline"><mat-label>{{ simples ? 'CSOSN' : 'CST' }}</mat-label><input matInput formControlName="cst" /></mat-form-field>
+                  }
+                  <mat-form-field appearance="outline"><mat-label>Quantidade</mat-label><input matInput type="number" formControlName="quantidade" /></mat-form-field>
+                  <mat-form-field appearance="outline"><mat-label>Valor unitário</mat-label><input matInput type="number" formControlName="valorUnitario" /></mat-form-field>
+                  <mat-form-field appearance="outline"><mat-label>Desconto</mat-label><input matInput type="number" formControlName="desconto" /></mat-form-field>
+                  <mat-form-field appearance="outline"><mat-label>Valor total</mat-label><input matInput type="number" formControlName="valorTotal" /></mat-form-field>
+                  @if (ehNfe) {
+                    <mat-form-field appearance="outline"><mat-label>Alíquota ICMS (%)</mat-label><input matInput type="number" formControlName="aliquotaIcms" /></mat-form-field>
+                  } @else {
+                    <mat-form-field appearance="outline"><mat-label>Alíquota ISS (%)</mat-label><input matInput type="number" formControlName="aliquotaIss" /></mat-form-field>
+                  }
+                  <button mat-icon-button type="button" matTooltip="Remover item" (click)="removerItem($index)" [disabled]="itens.length === 1"><mat-icon>delete</mat-icon></button>
+                </div>
+              }
+            </div>
+            <div class="pe__actions">
+              <button mat-stroked-button type="button" (click)="adicionarItem()"><mat-icon>add</mat-icon> Adicionar item</button>
+              <span class="pe__total">Total da nota: <strong>{{ moeda(notaForm.controls.totalNota.value) }}</strong></span>
+              <button mat-flat-button color="primary" type="submit" [disabled]="processando() !== null">Salvar rascunho</button>
+            </div>
+          </form>
+        </mat-card>
+      }
+
+      @if (notaAtual(); as n) {
+        <mat-card class="dl-card pe__card pe__resultado pe__resultado--{{ n.status }}">
+          <div class="pe__card-head">
+            <h2><mat-icon>rule</mat-icon> Conferência do rascunho</h2>
+            <div class="pe__actions">
+              <button mat-flat-button color="primary" (click)="conferir(n)" [disabled]="processando() !== null">
+                <mat-icon>fact_check</mat-icon> {{ processando() === 'validar' ? 'Conferindo...' : 'Conferir' }}
+              </button>
+              <button mat-stroked-button (click)="analisarIA(n)" [disabled]="processando() !== null" matTooltip="Segunda leitura pela IA (conta no limite mensal de uso da IA)">
+                <mat-icon>psychology</mat-icon> {{ processando() === 'ia' ? 'Analisando...' : 'Análise da IA' }}
+              </button>
+            </div>
+          </div>
+
+          @if (n.resultadoValidacao; as r) {
+            <div class="pe__score">
+              <div class="pe__score-num">{{ r.score }}</div>
+              <div>
+                <strong>{{ rotuloStatus(n.status) }}</strong>
+                <div class="dl-text-muted">Score da conferência por regras fixas</div>
+              </div>
+            </div>
+            @if (r.problemas.length === 0) {
+              <p class="dl-text-muted">Nenhum problema encontrado pelas regras automáticas.</p>
+            } @else {
+              <ul class="pe__problemas">
+                @for (p of r.problemas; track $index) {
+                  <li class="pe__prob pe__prob--{{ p.severidade }}">
+                    <mat-icon>{{ p.severidade === 'ERRO' ? 'error' : 'warning' }}</mat-icon>
+                    <span>{{ p.mensagem }}</span>
+                  </li>
+                }
+              </ul>
+            }
+            <p class="dl-text-muted pe__legal">{{ r.avisoLegal }}</p>
+          } @else {
+            <p class="dl-text-muted">Ainda não conferida. Salve o rascunho e clique em "Conferir".</p>
+          }
+
+          @if (n.analiseIA) {
+            <h3 class="pe__sub">Análise da IA</h3>
+            <p class="pe__ia">{{ n.analiseIA }}</p>
+          }
+        </mat-card>
+      }
+
+      <mat-card class="dl-card pe__card">
+        <div class="pe__card-head"><h2><mat-icon>description</mat-icon> Rascunhos</h2></div>
+        @if (notas().length === 0) {
+          <p class="dl-text-muted">Nenhum rascunho ainda. Clique em "Nova nota" para começar.</p>
+        } @else {
+          <ul class="pe__lista">
+            @for (n of notas(); track n.id) {
+              <li>
+                <div class="pe__lista-info">
+                  <strong>{{ n.destinatarioNome }}</strong>
+                  <span class="dl-text-muted">{{ n.tipo === 'NFE' ? 'NF-e' : 'NFS-e' }} · {{ n.naturezaOperacao }} · {{ moeda(n.totalNota) }}</span>
+                </div>
+                <span class="pe__selo pe__selo--{{ n.status }}">{{ rotuloStatus(n.status) }}@if (n.scoreValidacao !== null && n.scoreValidacao !== undefined) { · {{ n.scoreValidacao }} }</span>
+                <button mat-icon-button matTooltip="Ver conferência" (click)="notaAtualId.set(n.id)"><mat-icon>visibility</mat-icon></button>
+                <button mat-icon-button matTooltip="Editar" (click)="editar(n)"><mat-icon>edit</mat-icon></button>
+                <button mat-icon-button matTooltip="Excluir" (click)="excluir(n)"><mat-icon>delete</mat-icon></button>
+              </li>
+            }
+          </ul>
+        }
+      </mat-card>
+    }
+  }
+</div>

@@ -1,0 +1,34 @@
+.pe { display: flex; flex-direction: column; gap: 16px; }
+.pe__header { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.pe__aviso { display: flex; gap: 12px; padding: 14px 18px; font-size: 13px; background: var(--dl-gold-light); border: 1px solid var(--dl-gold); mat-icon { color: var(--dl-gold-dark); flex-shrink: 0; } }
+.pe__card { padding: 20px; }
+.pe__card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px;
+  h2 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 16px; } }
+.pe__grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 14px; }
+.pe__span2 { grid-column: span 2; }
+.pe__span3 { grid-column: span 3; padding-right: 36px; }
+.pe__sub { margin: 8px 0; font-size: 14px; }
+.pe__item { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0 10px; align-items: center; position: relative; button[mat-icon-button] { position: absolute; top: 4px; right: 4px; } padding: 10px; margin-bottom: 8px; border: 1px solid var(--dl-gray-200); border-radius: 8px; }
+.pe__actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.pe__total { margin-left: auto; font-size: 14px; }
+.pe__resumo { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; div { display: flex; flex-direction: column; gap: 2px; } span { font-size: 11px; text-transform: uppercase; color: var(--dl-gray-500); } }
+.pe__score { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
+.pe__score-num { font-size: 34px; font-weight: 700; width: 72px; height: 72px; border-radius: 50%; display: grid; place-items: center; border: 4px solid var(--dl-gray-300); }
+.pe__resultado--PRONTA .pe__score-num { border-color: #2e9d62; color: #1d6b3e; }
+.pe__resultado--ATENCAO .pe__score-num { border-color: #d9a21b; color: #7a5a07; }
+.pe__resultado--CORRIGIR .pe__score-num { border-color: var(--dl-danger); color: var(--dl-danger); }
+.pe__problemas { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.pe__prob { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; padding: 8px 10px; border-radius: 8px;
+  mat-icon { font-size: 18px; width: 18px; height: 18px; }
+  &--ERRO { background: #fbe3e1; color: #8a2a24; }
+  &--ALERTA { background: #fbeccb; color: #7a5a07; } }
+.pe__legal { font-size: 12px; margin-top: 12px; }
+.pe__ia { white-space: pre-wrap; font-size: 13px; line-height: 1.55; }
+.pe__lista { list-style: none; margin: 0; padding: 0;
+  li { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--dl-gray-200); } }
+.pe__lista-info { flex: 1; display: flex; flex-direction: column; font-size: 13px; }
+.pe__selo { font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 99px; background: var(--dl-gray-200); color: var(--dl-gray-700);
+  &--PRONTA { background: #d8f0e2; color: #1d6b3e; }
+  &--ATENCAO { background: #fbeccb; color: #7a5a07; }
+  &--CORRIGIR { background: #fbe3e1; color: #8a2a24; } }
+@media (max-width: 900px) { .pe__grid, .pe__resumo { grid-template-columns: 1fr 1fr; } .pe__item { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

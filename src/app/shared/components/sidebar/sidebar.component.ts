@@ -50,6 +50,14 @@ export class SidebarComponent {
       ],
     },
     {
+      id: 'emissao',
+      label: 'Emissão de notas',
+      icon: 'edit_note',
+      children: [
+        { label: 'Pré-emissão e conferência', icon: 'rule', route: '/pre-emissao' },
+      ],
+    },
+    {
       id: 'apuracao',
       label: 'Apuração',
       icon: 'calculate',
