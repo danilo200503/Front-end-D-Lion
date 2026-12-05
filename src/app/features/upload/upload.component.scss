@@ -137,3 +137,8 @@ h3 { margin: 0 0 6px; font-size: 15px; }
 .upload-resumo { margin-top: 14px; padding: 12px 14px; border-radius: 8px; background: #e8f3ec; font-size: 13px; ul { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; } li { display: flex; align-items: center; gap: 6px; } .material-icons { font-size: 16px; } }
 .upload-resumo .upload-resumo--alerta { color: #7a5a00; }
 .upload-history__info { display: flex; flex-direction: column; gap: 3px; align-items: flex-start; min-width: 0; }
+
+.upload-destino { display: flex; align-items: center; gap: 8px; margin: 12px 0 0; padding: 10px 14px; border-radius: 8px; background: var(--dl-gold-light); font-size: 13px; .material-icons { font-size: 18px; color: var(--dl-gold-dark); } a { font-weight: 600; margin-left: 4px; } }
+.upload-destino--bloqueado { background: #fdecea; color: #8a1c14; .material-icons { color: #b3261e; } }
+.upload-dropzone--bloqueada { opacity: .55; pointer-events: none; }
+.upload-history__excluir { border: none; background: none; cursor: pointer; color: var(--dl-gray-500); padding: 4px; border-radius: 6px; display: inline-flex; &:hover { color: #b3261e; background: #fdecea; } .material-icons { font-size: 20px; } }

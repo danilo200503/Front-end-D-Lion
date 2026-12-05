@@ -1,5 +1,6 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { EmpresaAtivaService } from '../../core/services/empresa-ativa.service';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -47,7 +48,7 @@ export class ApuracaoNovaComponent implements OnInit {
   readonly salvando = signal(false);
 
   readonly form = this.fb.nonNullable.group({
-    clienteId: [''],
+    clienteId: [inject(EmpresaAtivaService).ativaId()],
     competencia: [new Date().toISOString().slice(0, 7), Validators.required],
     regimeTributario: ['SIMPLES_NACIONAL', Validators.required],
     receitaBrutaPeriodo: [null as number | null, [Validators.required, Validators.min(0.01)]],
@@ -81,7 +82,8 @@ export class ApuracaoNovaComponent implements OnInit {
       next: (l) => {
         this.empresas.set(l);
         const pre = this.route.snapshot.queryParamMap.get('clienteId');
-        if (pre) this.form.controls.clienteId.setValue(pre);
+        const inicial = pre ?? this.form.controls.clienteId.value;
+        if (inicial) this.form.controls.clienteId.setValue(inicial);
       },
     });
     this.form.controls.clienteId.valueChanges.subscribe((id) => this.aoEscolherEmpresa(id));

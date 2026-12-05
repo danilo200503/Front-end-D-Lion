@@ -7,6 +7,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { AuthService } from '../../core/services/auth.service';
 import { UsersService } from '../../core/services/users.service';
 import { UserProfile } from '../../core/models/user-profile.model';
 
@@ -28,6 +29,7 @@ import { UserProfile } from '../../core/models/user-profile.model';
 })
 export class PerfilComponent implements OnInit {
   private readonly usersService = inject(UsersService);
+  private readonly auth = inject(AuthService);
   private readonly fb = inject(FormBuilder);
   private readonly snackBar = inject(MatSnackBar);
 
@@ -78,6 +80,7 @@ export class PerfilComponent implements OnInit {
     this.usersService.atualizarPerfil(this.formPerfil.getRawValue()).subscribe({
       next: (perfil) => {
         this.perfil.set(perfil);
+        this.auth.atualizarUsuarioLocal({ nome: perfil.nome, cargo: perfil.cargo ?? '', telefone: perfil.telefone ?? '', empresaNome: perfil.company?.name });
         this.salvandoPerfil.set(false);
         this.snackBar.open('Perfil atualizado com sucesso.', 'Fechar', { duration: 3000 });
       },

@@ -31,3 +31,5 @@
 .pt__lista { display: flex; flex-direction: column; gap: 8px; }
 .pt__item { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; border: 1px solid var(--dl-gray-100, #eee); border-radius: 10px; cursor: pointer; p { margin: 2px 0 0; font-size: 12px; } &:hover { background: var(--dl-gold-light); } }
 @media (max-width: 900px) { .pt__grid, .pt__cenarios, .pt__listas { grid-template-columns: 1fr; } .pt__span2 { grid-column: auto; } }
+
+.pt__ibs { margin-top: 16px; padding: 12px 16px; border-radius: 10px; background: #eef3fb; h3 { display: flex; align-items: center; gap: 6px; margin: 0 0 6px; font-size: 14px; mat-icon { font-size: 18px; width: 18px; height: 18px; color: #2a5db0; } } p { margin: 0 0 6px; font-size: 13px; } ul { margin: 0; padding-left: 18px; font-size: 12px; color: var(--dl-gray-500); } }

@@ -118,6 +118,15 @@ export class AuthService {
     this.storage.setRefreshToken(refreshToken);
   }
 
+  /** Atualiza os dados exibidos do usuário (nome, cargo, telefone...) sem novo login. */
+  atualizarUsuarioLocal(parcial: Partial<User>): void {
+    const atual = this.currentUserSignal();
+    if (!atual) return;
+    const novo = { ...atual, ...parcial };
+    this.storage.setUser(novo);
+    this.currentUserSignal.set(novo);
+  }
+
   logout(): void {
     this.storage.clear();
     this.currentUserSignal.set(null);

@@ -112,6 +112,27 @@
       </mat-card>
 
       <mat-card class="dl-card pf__sec">
+        <h2><mat-icon>account_balance</mat-icon> Reforma tributária (IBS e CBS)</h2>
+        <p class="dl-text-muted pf__dica">Marque se a empresa deve considerar IBS e CBS. As alíquotas são de referência (período de teste de 2026: CBS 0,9% e IBS 0,1%) e estão PENDENTES de conferência por contador. Vazio = usa a referência.</p>
+        <div class="pf__toggles"><mat-slide-toggle formControlName="contribuinteIbsCbs">Considerar IBS/CBS (planejamento, simulação e pré-emissão)</mat-slide-toggle></div>
+        @if (form.controls.contribuinteIbsCbs.value) {
+          <div class="pf__grid">
+            <mat-form-field appearance="outline">
+              <mat-label>Forma de apuração</mat-label>
+              <mat-select formControlName="regimeIbsCbs">
+                <mat-option value="">Não informado</mat-option>
+                <mat-option value="REGULAR">Regime regular (Presumido/Real)</mat-option>
+                <mat-option value="SIMPLES_NO_DAS">Simples — IBS/CBS dentro do DAS</mat-option>
+                <mat-option value="SIMPLES_POR_FORA">Simples — IBS/CBS por fora do DAS</mat-option>
+              </mat-select>
+            </mat-form-field>
+            <mat-form-field appearance="outline"><mat-label>Alíquota de CBS (%)</mat-label><input matInput type="number" step="0.01" formControlName="aliquotaCbsPercentual" placeholder="0,9" /></mat-form-field>
+            <mat-form-field appearance="outline"><mat-label>Alíquota de IBS (%)</mat-label><input matInput type="number" step="0.01" formControlName="aliquotaIbsPercentual" placeholder="0,1" /></mat-form-field>
+          </div>
+        }
+      </mat-card>
+
+      <mat-card class="dl-card pf__sec">
         <h2><mat-icon>groups</mat-icon> Folha de pagamento</h2>
         <div class="pf__grid">
           <mat-form-field appearance="outline"><mat-label>Número de funcionários</mat-label><input matInput type="number" formControlName="numeroFuncionarios" /></mat-form-field>

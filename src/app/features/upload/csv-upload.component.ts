@@ -1,16 +1,12 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatSelectModule } from '@angular/material/select';
 import { EmpresaChipComponent } from '../../shared/components/empresa-chip/empresa-chip.component';
 import { FiscalService } from '../../core/services/fiscal.service';
-import { ClientesService } from '../../core/services/clientes.service';
-import { Cliente } from '../../core/models/cliente.model';
+import { EmpresaAtivaService } from '../../core/services/empresa-ativa.service';
 import { FiscalDocument } from '../../core/models/fiscal-document.model';
 
 interface ResultadoArquivo {
@@ -24,16 +20,14 @@ interface ResultadoArquivo {
 @Component({
   selector: 'dl-csv-upload',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, MatCardModule, MatIconModule, MatButtonModule, MatFormFieldModule, MatSelectModule, EmpresaChipComponent],
+  imports: [CommonModule, RouterLink, MatCardModule, MatIconModule, MatButtonModule, EmpresaChipComponent],
   templateUrl: './csv-upload.component.html',
   styleUrl: './csv-upload.component.scss',
 })
-export class CsvUploadComponent implements OnInit {
+export class CsvUploadComponent {
   private readonly fiscal = inject(FiscalService);
-  private readonly clientesService = inject(ClientesService);
+  readonly empresaAtiva = inject(EmpresaAtivaService);
 
-  readonly clientes = signal<Cliente[]>([]);
-  readonly clienteId = signal('');
   readonly arrastando = signal(false);
   readonly enviando = signal(false);
   readonly erro = signal<string | null>(null);
@@ -67,10 +61,6 @@ export class CsvUploadComponent implements OnInit {
     { nome: 'icms, pis, cofins, valor_total', obrig: false, desc: 'Impostos e total da nota' },
   ];
 
-  ngOnInit(): void {
-    this.clientesService.listar().subscribe({ next: (l) => this.clientes.set(l) });
-  }
-
   onDrop(ev: DragEvent): void {
     ev.preventDefault();
     this.arrastando.set(false);
@@ -89,6 +79,11 @@ export class CsvUploadComponent implements OnInit {
   }
 
   private enviar(files: File[]): void {
+    const clienteId = this.empresaAtiva.ativaId();
+    if (!clienteId) {
+      this.erro.set('Selecione a empresa ativa (no topo da tela) antes de enviar.');
+      return;
+    }
     const csvs = files.filter((f) => /\.(csv|txt)$/i.test(f.name));
     if (!csvs.length) {
       this.erro.set('Envie arquivos .csv (ou .txt separado por ; ou ,).');
@@ -101,7 +96,7 @@ export class CsvUploadComponent implements OnInit {
       if (--pendentes === 0) this.enviando.set(false);
     };
     csvs.forEach((file) =>
-      this.fiscal.enviarCsv(file, this.clienteId() || undefined).subscribe({
+      this.fiscal.enviarCsv(file, clienteId).subscribe({
         next: (r) => {
           this.resultados.update((l) => [{ arquivo: file.name, documentos: r.documentos, avisos: r.avisos }, ...l]);
           fim();

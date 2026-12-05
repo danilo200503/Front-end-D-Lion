@@ -2,6 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, map, catchError, throwError } from 'rxjs';
 import { environment } from '@env/environment';
+import { EmpresaAtivaService } from './empresa-ativa.service';
 import { ApiResponse } from '../models/api-response.model';
 import {
   BillingHistoryItem,
@@ -14,6 +15,7 @@ import {
 @Injectable({ providedIn: 'root' })
 export class BillingService {
   private readonly http = inject(HttpClient);
+  private readonly empresaAtiva = inject(EmpresaAtivaService);
   private readonly baseUrl = `${environment.apiUrl}/billing`;
 
   listar(filtros: { status?: string; clienteId?: string } = {}): Observable<Cobranca[]> {
@@ -22,7 +24,7 @@ export class BillingService {
     if (filtros.clienteId) params['clienteId'] = filtros.clienteId;
 
     return this.http.get<ApiResponse<Cobranca[]>>(this.baseUrl, { params }).pipe(
-      map((res) => res.data),
+      map((res) => this.empresaAtiva.filtrar(res.data, (c) => c.clienteId)),
       catchError((erro) => this.tratarErro(erro))
     );
   }

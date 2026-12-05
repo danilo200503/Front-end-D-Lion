@@ -46,6 +46,7 @@
           <mat-form-field appearance="outline"><mat-label>Inscrição municipal</mat-label><input matInput formControlName="inscricaoMunicipal" /></mat-form-field>
           <mat-form-field appearance="outline"><mat-label>CNAE</mat-label><input matInput formControlName="cnae" /></mat-form-field>
           <mat-form-field appearance="outline"><mat-label>Série</mat-label><input matInput formControlName="serie" /></mat-form-field>
+          <mat-slide-toggle formControlName="contribuinteIbsCbs" class="pe__ibs">Contribuinte de IBS/CBS (reforma tributária): conferir IBS e CBS nos itens</mat-slide-toggle>
           <div class="pe__actions pe__span2">
             <button mat-flat-button color="primary" type="submit">Salvar parametrização</button>
             @if (emissor()) { <button mat-button type="button" (click)="editandoEmissor.set(false)">Cancelar</button> }
@@ -105,6 +106,10 @@
                     <mat-form-field appearance="outline"><mat-label>Alíquota ICMS (%)</mat-label><input matInput type="number" formControlName="aliquotaIcms" /></mat-form-field>
                   } @else {
                     <mat-form-field appearance="outline"><mat-label>Alíquota ISS (%)</mat-label><input matInput type="number" formControlName="aliquotaIss" /></mat-form-field>
+                  }
+                  @if (emissor()?.contribuinteIbsCbs) {
+                    <mat-form-field appearance="outline"><mat-label>CBS (%)</mat-label><input matInput type="number" step="0.01" formControlName="aliquotaCbs" /></mat-form-field>
+                    <mat-form-field appearance="outline"><mat-label>IBS (%)</mat-label><input matInput type="number" step="0.01" formControlName="aliquotaIbs" /></mat-form-field>
                   }
                   <button mat-icon-button type="button" matTooltip="Remover item" (click)="removerItem($index)" [disabled]="itens.length === 1"><mat-icon>delete</mat-icon></button>
                 </div>

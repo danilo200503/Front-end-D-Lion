@@ -12,21 +12,18 @@
 
   <div class="csv__colunas">
     <mat-card class="dl-card csv__envio">
-      <h2>1. Escolha a empresa e envie</h2>
-      <mat-form-field appearance="outline" class="csv__empresa">
-        <mat-label>Empresa deste CSV</mat-label>
-        <mat-select [ngModel]="clienteId()" (ngModelChange)="clienteId.set($event)">
-          <mat-option value="">Identificar automaticamente pelo CNPJ</mat-option>
-          @for (c of clientes(); track c.id) { <mat-option [value]="c.id">{{ c.empresa || c.nome }}{{ c.cpfCnpj ? ' · ' + c.cpfCnpj : '' }}</mat-option> }
-        </mat-select>
-        <mat-hint>Automático compara o CNPJ do emitente/destinatário com seus clientes.</mat-hint>
-      </mat-form-field>
+      <h2>1. Envie o arquivo</h2>
+      @if (empresaAtiva.ativa(); as e) {
+        <p class="csv__destino"><mat-icon>domain</mat-icon> <span>Notas serão ligadas a <strong>{{ e.empresa || e.nome }}</strong>. Para outra empresa, troque a empresa ativa no topo.</span></p>
+      } @else {
+        <p class="csv__destino csv__destino--bloq"><mat-icon>lock</mat-icon> <span>Selecione a empresa ativa no topo da tela para liberar o envio.</span></p>
+      }
 
-      <div class="csv__drop" [class.csv__drop--ativo]="arrastando()" (dragover)="$event.preventDefault(); arrastando.set(true)" (dragleave)="arrastando.set(false)" (drop)="onDrop($event)">
+      <div class="csv__drop" [class.csv__drop--ativo]="arrastando()" [class.csv__drop--bloq]="!empresaAtiva.ativa()" (dragover)="$event.preventDefault(); arrastando.set(true)" (dragleave)="arrastando.set(false)" (drop)="onDrop($event)">
         <mat-icon>table_view</mat-icon>
         <p>Arraste o arquivo .csv aqui</p>
         <label class="csv__btn">{{ enviando() ? 'Enviando...' : 'Ou selecione arquivos' }}
-          <input type="file" multiple accept=".csv,.txt" hidden [disabled]="enviando()" (change)="onSelecionar($event)" />
+          <input type="file" multiple accept=".csv,.txt" hidden [disabled]="enviando() || !empresaAtiva.ativa()" (change)="onSelecionar($event)" />
         </label>
       </div>
       @if (erro()) { <p class="csv__erro">{{ erro() }}</p> }

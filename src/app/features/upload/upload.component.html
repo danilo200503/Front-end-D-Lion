@@ -10,18 +10,16 @@
       </div>
     }
 
-    <mat-form-field appearance="outline" class="upload-empresa">
-      <mat-label>Empresa deste envio</mat-label>
-      <mat-select [ngModel]="clienteEnvio()" (ngModelChange)="clienteEnvio.set($event)">
-        <mat-option value="">Identificar automaticamente pelo CNPJ</mat-option>
-        @for (c of clientes(); track c.id) { <mat-option [value]="c.id">{{ c.empresa || c.nome }}{{ c.cpfCnpj ? ' · ' + c.cpfCnpj : '' }}</mat-option> }
-      </mat-select>
-      <mat-hint>Deixe automático: o sistema compara o CNPJ do emitente/destinatário com seus clientes.</mat-hint>
-    </mat-form-field>
+    @if (empresaAtiva.ativa(); as e) {
+      <p class="upload-destino"><span class="material-icons">domain</span> <span>Os arquivos serão ligados a <strong>{{ e.empresa || e.nome }}</strong>. Para outra empresa, troque a empresa ativa no topo.</span></p>
+    } @else {
+      <p class="upload-destino upload-destino--bloqueado"><span class="material-icons">lock</span> <span>Selecione a empresa ativa no topo da tela para liberar o envio. <a routerLink="/parametrizacao/nova">Cadastrar empresa</a></span></p>
+    }
 
     <div
       class="upload-dropzone"
       [class.upload-dropzone--active]="isDragOver()"
+      [class.upload-dropzone--bloqueada]="!empresaAtiva.ativa()"
       (dragover)="onDragOver($event)"
       (dragleave)="onDragLeave()"
       (drop)="onDrop($event)"
@@ -30,7 +28,7 @@
       <p>Arraste e solte o arquivo XML ou CSV aqui</p>
       <label class="upload-dropzone__btn">
         {{ enviando() ? 'Enviando...' : 'Ou clique para selecionar XML ou CSV' }}
-        <input type="file" multiple accept=".xml,.csv" hidden [disabled]="enviando()" (change)="onFileSelected($event)" />
+        <input type="file" multiple accept=".xml,.csv" hidden [disabled]="enviando() || !empresaAtiva.ativa()" (change)="onFileSelected($event)" />
       </label>
       <button type="button" class="upload-dropzone__modelo" (click)="baixarModeloCsv()">Baixar modelo de CSV</button>
     </div>
@@ -58,9 +56,9 @@
       <mat-form-field appearance="outline" class="upload-filtro">
         <mat-label>Filtrar por empresa</mat-label>
         <mat-select [ngModel]="filtroEmpresa()" (ngModelChange)="filtroEmpresa.set($event)">
-          <mat-option value="">Todas</mat-option>
+          <mat-option value="ativa">Empresa ativa</mat-option>
           <mat-option value="sem">Sem empresa identificada</mat-option>
-          @for (c of clientes(); track c.id) { <mat-option [value]="c.id">{{ c.empresa || c.nome }}</mat-option> }
+          <mat-option value="todas">Todas as empresas</mat-option>
         </mat-select>
       </mat-form-field>
     </div>
@@ -70,7 +68,7 @@
     } @else if (historico.length === 0) {
       <dl-empty-state
         icon="folder_open"
-        title="Nenhum documento enviado"
+        title="Nenhum documento desta empresa"
         description="Os arquivos XML que você enviar aparecerão aqui."
       ></dl-empty-state>
     } @else {
@@ -86,6 +84,7 @@
               </span>
             </div>
 
+            <button type="button" class="upload-history__excluir" (click)="excluir(arquivo)" [attr.aria-label]="'Excluir ' + arquivo.nomeArquivo" title="Excluir arquivo"><span class="material-icons">delete_outline</span></button>
             <div class="upload-history__status">
               @if (arquivo.status === 'PROCESSANDO') {
                 <div class="upload-history__progress-track">

@@ -32,6 +32,10 @@ export interface PerfilFiscal {
   substituicaoTributaria?: boolean;
   pisCofinsRegime?: string | null;
   desoneracaoFolha?: boolean;
+  contribuinteIbsCbs?: boolean;
+  regimeIbsCbs?: string | null;
+  aliquotaCbsPercentual?: number | null;
+  aliquotaIbsPercentual?: number | null;
   numeroFuncionarios?: number | null;
   folhaMensalMedia?: number | null;
   aliquotaRatPercentual?: number | null;

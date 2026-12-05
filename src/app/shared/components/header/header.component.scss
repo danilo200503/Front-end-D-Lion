@@ -91,3 +91,13 @@
 
 .dl-header__user-name { font-size: 14px; font-weight: 600; }
 .dl-header__user-role { font-size: 12px; }
+
+.dl-header__user-extra { font-size: 11px; line-height: 1.2; max-width: 190px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.dl-header__empresa { display: flex; align-items: center; gap: 8px; padding: 4px 12px 4px 10px; border-radius: 10px; background: var(--dl-gold-light); max-width: 280px;
+  .material-icons { color: var(--dl-gold-dark); font-size: 20px; }
+  small { display: block; font-size: 10px; text-transform: uppercase; letter-spacing: .05em; color: var(--dl-gray-500); line-height: 1; }
+  select { border: none; background: transparent; font: inherit; font-size: 13px; font-weight: 600; max-width: 200px; cursor: pointer; padding: 2px 0; outline: none; }
+  &:focus-within { outline: 2px solid var(--dl-gold); }
+}
+@media (max-width: 900px) { .dl-header__empresa-txt small { display: none; } .dl-header__empresa { max-width: 160px; } }

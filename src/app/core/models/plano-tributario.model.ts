@@ -12,7 +12,10 @@ export interface CenarioRegime {
   observacoes: string[];
 }
 
+export interface EstimativaIbsCbs { cbsPercentual: number; ibsPercentual: number; valorEstimadoAnual: number; observacoes: string[] }
+
 export interface ResultadoSimulacao {
+  ibsCbs?: EstimativaIbsCbs | null;
   cenarios: CenarioRegime[];
   melhorRegime: RegimeSimulado | null;
   economiaAnualFrenteAoAtual: number | null;

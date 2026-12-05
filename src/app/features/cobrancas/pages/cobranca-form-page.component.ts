@@ -1,5 +1,6 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { EmpresaAtivaService } from '../../../core/services/empresa-ativa.service';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatCardModule } from '@angular/material/card';
@@ -63,7 +64,7 @@ export class CobrancaFormPageComponent implements OnInit {
   readonly salvando = signal(false);
   readonly statusOpcoes: StatusCobranca[] = ['PENDENTE', 'ENVIADA', 'PAGA', 'ATRASADA'];
   readonly form = this.fb.nonNullable.group({
-    clienteId: ['', Validators.required],
+    clienteId: [inject(EmpresaAtivaService).ativaId(), Validators.required],
     descricao: ['', [Validators.required, Validators.minLength(3)]],
     valor: [null as number | null, [Validators.min(0.01)]],
     vencimento: [new Date().toISOString().slice(0, 10), Validators.required],

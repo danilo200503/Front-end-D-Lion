@@ -12,6 +12,7 @@ export interface EmissorConfig {
   uf: string;
   municipio: string;
   serie?: string;
+  contribuinteIbsCbs?: boolean;
 }
 
 export interface ItemNota {
@@ -25,6 +26,8 @@ export interface ItemNota {
   valorTotal: number;
   aliquotaIcms?: number | null;
   aliquotaIss?: number | null;
+  aliquotaCbs?: number | null;
+  aliquotaIbs?: number | null;
 }
 
 export interface ProblemaNota {

@@ -19,3 +19,7 @@
 .csv__nota { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 13px; padding: 5px 0; border-top: 1px solid var(--dl-gray-100, #eee); }
 .csv__avisos { margin-top: 8px; padding: 10px 12px; border-radius: 8px; background: #fff4d6; font-size: 12px; ul { margin: 4px 0 0; padding-left: 18px; } }
 @media (max-width: 900px) { .csv__colunas { grid-template-columns: 1fr; } }
+
+.csv__destino { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; padding: 10px 14px; border-radius: 8px; background: var(--dl-gold-light); font-size: 13px; mat-icon { font-size: 18px; width: 18px; height: 18px; color: var(--dl-gold-dark); } }
+.csv__destino--bloq { background: #fdecea; color: #8a1c14; mat-icon { color: #b3261e; } }
+.csv__drop--bloq { opacity: .55; pointer-events: none; }
