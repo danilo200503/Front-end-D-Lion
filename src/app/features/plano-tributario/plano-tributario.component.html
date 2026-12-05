@@ -1,86 +1,118 @@
-<div class="plano-tributario">
-  <div class="plano-tributario__header">
-    <h1 class="dl-display">Plano Tributário</h1>
-    <p class="dl-text-muted">
-      Selecione um cliente para que a IA trace, com base nos dados já registrados no sistema, um plano estratégico
-      de redução de impostos. É uma sugestão de apoio — sempre valide com o contador responsável.
-    </p>
+<div class="pt">
+  <div class="pt__header">
+    <h1 class="dl-display">Planejamento tributário</h1>
+    <p class="dl-text-muted">Compare Simples Nacional, Lucro Presumido e Lucro Real para a empresa escolhida, usando a parametrização, as apurações e as notas já enviadas. Funciona sem IA; as alíquotas são estimativas pendentes de conferência por contador.</p>
   </div>
 
-  <mat-card class="dl-card plano-tributario__gerador">
-    <mat-form-field appearance="outline" class="dl-full-width">
-      <mat-label>Cliente</mat-label>
-      <mat-select [(ngModel)]="clienteSelecionadoId">
-        <mat-option value="">Selecione um cliente</mat-option>
-        @for (cliente of clientes(); track cliente.id) {
-          <mat-option [value]="cliente.id">{{ cliente.nome }}</mat-option>
-        }
-      </mat-select>
-    </mat-form-field>
-
-    @if (erroGeracao()) {
-      <p class="plano-tributario__erro">{{ erroGeracao() }}</p>
-    }
-
-    <button mat-flat-button color="primary" [disabled]="gerando()" (click)="gerarPlano()">
-      <mat-icon>auto_awesome</mat-icon>
-      {{ gerando() ? 'Gerando plano...' : 'Gerar plano tributário' }}
+  <mat-card class="dl-card pt__dados">
+    <h2>1. Empresa e dados da simulação</h2>
+    <div class="pt__grid">
+      <mat-form-field appearance="outline" class="pt__span2">
+        <mat-label>Empresa</mat-label>
+        <mat-select [ngModel]="clienteId()" (ngModelChange)="escolherCliente($event)">
+          <mat-option value="">Selecione uma empresa</mat-option>
+          @for (c of clientes(); track c.id) { <mat-option [value]="c.id">{{ c.empresa || c.nome }}</mat-option> }
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field appearance="outline"><mat-label>Receita anual (R$)</mat-label><input matInput type="number" min="0" [ngModel]="receitaAnual()" (ngModelChange)="receitaAnual.set($event)" /><mat-hint>Vazio = usa apurações/notas</mat-hint></mat-form-field>
+      <mat-form-field appearance="outline"><mat-label>Folha anual (R$)</mat-label><input matInput type="number" min="0" [ngModel]="folhaAnual()" (ngModelChange)="folhaAnual.set($event)" /><mat-hint>Fator R e CPP</mat-hint></mat-form-field>
+      <mat-form-field appearance="outline"><mat-label>Margem de lucro (%)</mat-label><input matInput type="number" min="0" max="100" [ngModel]="margem()" (ngModelChange)="margem.set($event)" /><mat-hint>Para o Lucro Real</mat-hint></mat-form-field>
+      <mat-form-field appearance="outline"><mat-label>Custos com crédito PIS/COFINS (%)</mat-label><input matInput type="number" min="0" max="100" [ngModel]="credito()" (ngModelChange)="credito.set($event)" /><mat-hint>% da receita</mat-hint></mat-form-field>
+    </div>
+    @if (erro()) { <p class="pt__erro">{{ erro() }}</p> }
+    <button mat-flat-button color="primary" [disabled]="simulando() || !clienteId()" (click)="simular()">
+      <mat-icon>compare_arrows</mat-icon> {{ simulando() ? 'Simulando...' : 'Simular regimes' }}
     </button>
   </mat-card>
 
-  @if (planoAberto(); as plano) {
-    <mat-card class="dl-card plano-tributario__resultado">
-      <div class="plano-tributario__resultado-cabecalho">
-        <div>
-          <p class="plano-tributario__resultado-titulo">
-            <mat-icon>auto_awesome</mat-icon>
-            Plano para {{ plano.cliente?.nome ?? 'cliente' }}
-          </p>
-          <p class="dl-text-muted">Gerado em {{ formatarData(plano.createdAt) }}</p>
-        </div>
-        <button mat-icon-button (click)="fecharPlano()" aria-label="Fechar">
-          <mat-icon>close</mat-icon>
-        </button>
+  @if (resposta(); as r) {
+    <mat-card class="dl-card pt__resultado">
+      <div class="pt__res-topo">
+        <h2>2. Comparativo anual</h2>
+        <span class="pt__tag">{{ atividade() }}@if (r.receitaAnual) { · receita R$ {{ r.receitaAnual | number: '1.0-0' : 'pt-BR' }} }</span>
       </div>
 
-      @if (plano.resumoDados; as resumo) {
-        <div class="plano-tributario__resumo">
-          <div><span>Apurações consideradas</span><strong>{{ resumo.quantidadeApuracoes }}</strong></div>
-          <div><span>Lançamentos considerados</span><strong>{{ resumo.quantidadeLancamentos }}</strong></div>
-          @if (resumo.scoreMedioDocumentosFiscais) {
-            <div><span>Score fiscal médio</span><strong>{{ resumo.scoreMedioDocumentosFiscais }}/100</strong></div>
+      @if (r.simulacao.cenarios.length === 0) {
+        <p class="pt__vazio">Não encontrei a receita desta empresa. Informe a <strong>receita anual</strong> acima, registre apurações ou envie notas emitidas por ela.</p>
+      } @else {
+        <div class="pt__cenarios">
+          @for (c of r.simulacao.cenarios; track c.regime) {
+            <div class="pt__cenario" [class.pt__cenario--melhor]="ehMelhor(c)" [class.pt__cenario--off]="!c.viavel">
+              <div class="pt__cenario-topo">
+                <strong>{{ rotuloRegime[c.regime] }}</strong>
+                @if (ehMelhor(c)) { <span class="pt__selo"><mat-icon>star</mat-icon> menor custo</span> }
+              </div>
+              @if (c.viavel) {
+                <p class="pt__total">R$ {{ c.totalAnual | number: '1.2-2' : 'pt-BR' }}<small>/ano · {{ c.cargaEfetivaPercentual | number: '1.2-2' : 'pt-BR' }}% da receita</small></p>
+                <div class="pt__barra"><div [style.width.%]="largura(c)"></div></div>
+                <ul class="pt__tributos">
+                  @for (t of c.tributos; track t.nome) { <li><span>{{ t.nome }}</span><b>R$ {{ t.valor | number: '1.2-2' : 'pt-BR' }}</b></li> }
+                </ul>
+                @for (o of c.observacoes; track o) { <p class="pt__obs">{{ o }}</p> }
+              } @else {
+                <p class="pt__obs">Não aplicável: {{ c.motivo }}</p>
+              }
+            </div>
           }
         </div>
-      }
 
-      <div class="plano-tributario__conteudo">{{ plano.conteudo }}</div>
+        @if (r.simulacao.economiaAnualFrenteAoAtual !== null && r.simulacao.economiaAnualFrenteAoAtual > 0) {
+          <p class="pt__destaque"><mat-icon>savings</mat-icon> Frente ao regime atual cadastrado, a simulação aponta diferença de <strong>R$ {{ r.simulacao.economiaAnualFrenteAoAtual | number: '1.2-2' : 'pt-BR' }}/ano</strong> — validar com o contador antes de qualquer decisão.</p>
+        }
+
+        <div class="pt__listas">
+          @if (r.simulacao.oportunidades.length) {
+            <div><h3><mat-icon>lightbulb</mat-icon> Oportunidades</h3><ul>@for (x of r.simulacao.oportunidades; track x) { <li>{{ x }}</li> }</ul></div>
+          }
+          @if (r.simulacao.alertas.length || r.avisosDados.length) {
+            <div class="pt__lista--alerta"><h3><mat-icon>warning</mat-icon> Pontos de atenção</h3><ul>@for (x of r.simulacao.alertas; track x) { <li>{{ x }}</li> } @for (x of r.avisosDados; track x) { <li>{{ x }}</li> }</ul></div>
+          }
+          @if (r.simulacao.hipoteses.length) {
+            <div><h3><mat-icon>help_outline</mat-icon> Hipóteses (não vieram de dados reais)</h3><ul>@for (x of r.simulacao.hipoteses; track x) { <li>{{ x }}</li> }</ul></div>
+          }
+          <div><h3><mat-icon>info</mat-icon> Premissas</h3><ul>@for (x of r.simulacao.premissas; track x) { <li>{{ x }}</li> }</ul></div>
+        </div>
+
+        <div class="pt__salvar">
+          <mat-slide-toggle [ngModel]="incluirIA()" (ngModelChange)="incluirIA.set($event)">Incluir análise complementar por IA (usa a cota mensal)</mat-slide-toggle>
+          <button mat-flat-button color="primary" [disabled]="salvando()" (click)="salvarPlano()"><mat-icon>save</mat-icon> {{ salvando() ? 'Salvando...' : 'Salvar plano no histórico' }}</button>
+        </div>
+      }
     </mat-card>
   }
 
-  <mat-card class="dl-card plano-tributario__historico">
-    <p class="plano-tributario__historico-titulo">Histórico de planos gerados</p>
+  @if (planoAberto(); as plano) {
+    <mat-card class="dl-card pt__plano">
+      <div class="pt__plano-topo">
+        <div><strong>Plano de {{ plano.cliente?.empresa || plano.cliente?.nome }}</strong><p class="dl-text-muted">Gerado em {{ formatarData(plano.createdAt) }}@if (plano.resumoDados?.usouIA) { · com análise de IA }</p></div>
+        <button mat-icon-button (click)="fecharPlano()" aria-label="Fechar"><mat-icon>close</mat-icon></button>
+      </div>
+      <div class="pt__texto">
+        @for (b of blocosPlano(); track $index) {
+          @switch (b.tipo) {
+            @case ('h1') { <h2 class="pt__h1">{{ b.texto }}</h2> }
+            @case ('h2') { <h3 class="pt__h2">{{ b.texto }}</h3> }
+            @case ('li') { <p class="pt__li">{{ b.texto }}</p> }
+            @case ('quote') { <p class="pt__quote">{{ b.texto }}</p> }
+            @default { <p>{{ b.texto }}</p> }
+          }
+        }
+      </div>
+    </mat-card>
+  }
 
+  <mat-card class="dl-card pt__historico">
+    <h2>Histórico de planos</h2>
     @if (carregandoHistorico()) {
       <p class="dl-text-muted">Carregando...</p>
     } @else if (historico().length === 0) {
-      <p class="dl-text-muted">Nenhum plano gerado ainda.</p>
+      <p class="dl-text-muted">Nenhum plano salvo ainda. Faça uma simulação e salve.</p>
     } @else {
-      <div class="plano-tributario__lista">
-        @for (plano of historico(); track plano.id) {
-          <div
-            class="plano-tributario__item"
-            role="button"
-            tabindex="0"
-            (click)="abrirPlano(plano)"
-            (keyup.enter)="abrirPlano(plano)"
-          >
-            <div>
-              <p class="plano-tributario__item-cliente">{{ plano.cliente?.nome ?? 'Cliente' }}</p>
-              <p class="dl-text-muted">{{ formatarData(plano.createdAt) }}</p>
-            </div>
-            <button mat-icon-button (click)="excluirPlano(plano, $event)" aria-label="Excluir">
-              <mat-icon>delete</mat-icon>
-            </button>
+      <div class="pt__lista">
+        @for (p of historico(); track p.id) {
+          <div class="pt__item" role="button" tabindex="0" (click)="abrirPlano(p)" (keyup.enter)="abrirPlano(p)">
+            <div><strong>{{ p.cliente?.empresa || p.cliente?.nome || 'Cliente' }}</strong><p class="dl-text-muted">{{ formatarData(p.createdAt) }}@if (p.resumoDados?.simulacao?.melhorRegime; as m) { · menor custo: {{ rotuloRegime[m] }} }</p></div>
+            <button mat-icon-button (click)="excluirPlano(p, $event)" aria-label="Excluir"><mat-icon>delete</mat-icon></button>
           </div>
         }
       </div>

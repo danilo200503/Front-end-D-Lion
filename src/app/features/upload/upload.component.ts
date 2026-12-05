@@ -1,6 +1,13 @@
 import { Component, OnInit, signal, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { RouterLink } from '@angular/router';
+import { FormsModule } from '@angular/forms';
+import { MatSelectModule } from '@angular/material/select';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { EmpresaChipComponent } from '../../shared/components/empresa-chip/empresa-chip.component';
+import { ClientesService } from '../../core/services/clientes.service';
+import { Cliente } from '../../core/models/cliente.model';
 import { EmptyStateComponent } from '../../shared/components/empty-state/empty-state.component';
 import { FiscalService } from '../../core/services/fiscal.service';
 import { FiscalDocument, FiscalDocumentStatus } from '../../core/models/fiscal-document.model';
@@ -8,13 +15,21 @@ import { FiscalDocument, FiscalDocumentStatus } from '../../core/models/fiscal-d
 @Component({
   selector: 'dl-upload',
   standalone: true,
-  imports: [CommonModule, EmptyStateComponent, MatSnackBarModule],
+  imports: [CommonModule, RouterLink, FormsModule, MatSelectModule, MatFormFieldModule, EmpresaChipComponent, EmptyStateComponent, MatSnackBarModule],
   templateUrl: './upload.component.html',
   styleUrl: './upload.component.scss',
 })
 export class UploadComponent implements OnInit {
   private readonly fiscalService = inject(FiscalService);
   private readonly snackBar = inject(MatSnackBar);
+  private readonly clientesService = inject(ClientesService);
+
+  readonly clientes = signal<Cliente[]>([]);
+  /** Empresa escolhida para o próximo envio ('' = identificar pelo CNPJ). */
+  readonly clienteEnvio = signal('');
+  /** Filtro da lista: '' todas, 'sem' sem empresa, ou o id de um cliente. */
+  readonly filtroEmpresa = signal('');
+  readonly ultimoEnvio = signal<FiscalDocument[]>([]);
 
   readonly isDragOver = signal(false);
   readonly enviando = signal(false);
@@ -22,10 +37,27 @@ export class UploadComponent implements OnInit {
   readonly erroCarregamento = signal<string | null>(null);
 
   get historico(): FiscalDocument[] {
-    return this.fiscalService.documentos();
+    const f = this.filtroEmpresa();
+    const todos = this.fiscalService.documentos();
+    if (!f) return todos;
+    if (f === 'sem') return todos.filter((d) => !d.empresaIdentificada);
+    return todos.filter((d) => d.empresaIdentificada?.clienteId === f);
+  }
+
+  /** Resumo do último envio agrupado por empresa. */
+  get resumoUltimoEnvio(): { nome: string; qtd: number; identificada: boolean }[] {
+    const mapa = new Map<string, { nome: string; qtd: number; identificada: boolean }>();
+    for (const d of this.ultimoEnvio()) {
+      const nome = d.empresaIdentificada?.nome ?? d.sugestaoCadastro?.nome ?? 'Empresa não identificada';
+      const m = mapa.get(nome) ?? { nome, qtd: 0, identificada: !!d.empresaIdentificada };
+      m.qtd++;
+      mapa.set(nome, m);
+    }
+    return [...mapa.values()];
   }
 
   ngOnInit(): void {
+    this.clientesService.listar().subscribe({ next: (l) => this.clientes.set(l) });
     this.carregarHistorico();
   }
 
@@ -94,17 +126,19 @@ export class UploadComponent implements OnInit {
 
     this.erroCarregamento.set(null);
     this.avisosCsv.set([]);
+    this.ultimoEnvio.set([]);
     this.enviando.set(true);
 
     aceitos.forEach((file) => {
       const ehCsv = file.name.toLowerCase().endsWith('.csv');
       const requisicao = ehCsv
-        ? this.fiscalService.enviarCsv(file)
-        : this.fiscalService.enviarXml(file);
+        ? this.fiscalService.enviarCsv(file, this.clienteEnvio() || undefined)
+        : this.fiscalService.enviarXml(file, this.clienteEnvio() || undefined);
       (requisicao as import('rxjs').Observable<unknown>).subscribe({
         next: (resposta) => {
           this.enviando.set(false);
           const documentos = (ehCsv ? (resposta as { documentos: unknown[] }).documentos : (resposta as unknown[])) as unknown[];
+          this.ultimoEnvio.update((u) => [...u, ...(documentos as FiscalDocument[])]);
           if (ehCsv) this.avisosCsv.update((a) => [...a, ...((resposta as { avisos: string[] }).avisos ?? [])]);
           const mensagem =
             documentos.length > 1

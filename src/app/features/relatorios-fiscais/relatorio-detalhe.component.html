@@ -1,0 +1,55 @@
+<div class="rd">
+  <a class="rd__voltar" routerLink="/relatorios"><mat-icon>arrow_back</mat-icon> Central de relatórios</a>
+  <div class="rd__header">
+    <div>
+      <h1 class="dl-display"><mat-icon>{{ meta()?.icone }}</mat-icon> {{ meta()?.titulo }}</h1>
+      <p class="dl-text-muted">{{ meta()?.descricao }}</p>
+    </div>
+    <div class="rd__acoes">
+      <button mat-flat-button color="primary" [disabled]="carregando()" (click)="exportar('xlsx')"><mat-icon>table_view</mat-icon> Excel</button>
+      <button mat-stroked-button [disabled]="carregando()" (click)="exportar('pdf')"><mat-icon>picture_as_pdf</mat-icon> PDF</button>
+    </div>
+  </div>
+
+  <mat-card class="dl-card rd__filtros">
+    <mat-form-field appearance="outline">
+      <mat-label>Empresa</mat-label>
+      <mat-select [ngModel]="clienteId()" (ngModelChange)="clienteId.set($event)">
+        <mat-option value="">Todas as empresas</mat-option>
+        @for (e of empresas(); track e.id) { <mat-option [value]="e.id">{{ e.empresa || e.nome }}</mat-option> }
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field appearance="outline"><mat-label>De (competência)</mat-label><input matInput type="month" [ngModel]="de()" (ngModelChange)="de.set($event)" /></mat-form-field>
+    <mat-form-field appearance="outline"><mat-label>Até (competência)</mat-label><input matInput type="month" [ngModel]="ate()" (ngModelChange)="ate.set($event)" /></mat-form-field>
+  </mat-card>
+
+  @if (carregando()) {
+    <p class="dl-text-muted">Carregando dados do sistema...</p>
+  } @else {
+   @if (tabela(); as t) {
+    @if (t.resumo.length) {
+      <div class="rd__resumo">
+        @for (r of t.resumo; track r.rotulo) { @if (r.valor !== '') { <div><span>{{ r.rotulo }}</span><strong>{{ r.valor }}</strong></div> } }
+      </div>
+    }
+    @if (t.linhas.length === 0) {
+      <mat-card class="dl-card rd__vazio"><mat-icon>inbox</mat-icon><p>Nenhum registro para os filtros escolhidos.</p></mat-card>
+    } @else {
+      <mat-card class="dl-card rd__tabela-wrap">
+        <div class="rd__tabela-scroll">
+          <table class="rd__tabela">
+            <thead><tr>@for (c of t.colunas; track c.titulo) { <th [class.rd__dir]="alinhaDireita(c)">{{ c.titulo }}</th> }</tr></thead>
+            <tbody>
+              @for (l of t.linhas.slice(0, limite); track $index) {
+                <tr>@for (c of t.colunas; track $index; let i = $index) { <td [class.rd__dir]="alinhaDireita(c)">{{ celula(l[i], c) }}</td> }</tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <p class="dl-text-muted rd__rodape">{{ t.linhas.length }} registro(s){{ t.linhas.length > limite ? ' — a prévia mostra os primeiros ' + limite + '; a exportação traz todos.' : '' }}</p>
+      </mat-card>
+    }
+   }
+  }
+  <p class="dl-text-muted rd__nota">Relatório de apoio gerado pelo D-LION. Não substitui a conferência do contador responsável.</p>
+</div>

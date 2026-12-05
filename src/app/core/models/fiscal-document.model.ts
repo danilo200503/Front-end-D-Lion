@@ -22,7 +22,25 @@ export interface ItemFiscal {
   vCOFINS?: number;
 }
 
+export interface EmpresaIdentificada {
+  clienteId: string;
+  nome: string;
+  cpfCnpj: string | null;
+  papel: 'EMITENTE' | 'DESTINATARIO';
+  origem: 'MANUAL' | 'AUTOMATICO';
+}
+
+export interface SugestaoCadastro {
+  cpfCnpj: string;
+  nome: string | null;
+  papel: 'EMITENTE' | 'DESTINATARIO';
+}
+
 export interface FiscalDocument {
+  clienteId?: string | null;
+  /** Empresa (cliente cadastrado) a que o documento se refere, identificada pelo CNPJ ou escolhida no envio. */
+  empresaIdentificada?: EmpresaIdentificada | null;
+  sugestaoCadastro?: SugestaoCadastro | null;
   id: string;
   nomeArquivo: string;
   status: FiscalDocumentStatus;

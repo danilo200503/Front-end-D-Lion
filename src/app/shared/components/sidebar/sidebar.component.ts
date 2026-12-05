@@ -52,7 +52,8 @@ export class SidebarComponent {
       label: 'Documentos Fiscais',
       icon: 'cloud_upload',
       children: [
-        { label: 'Enviar XML', icon: 'upload_file', route: '/documentos' },
+        { label: 'Enviar XML', icon: 'code', route: '/documentos' },
+        { label: 'Enviar CSV', icon: 'table_view', route: '/documentos/csv' },
         { label: 'Análises', icon: 'fact_check', route: '/analises' },
         { label: 'Histórico', icon: 'history', route: '/historico' },
         { label: 'Planilhas', icon: 'grid_on', route: '/planilhas' },
@@ -80,12 +81,26 @@ export class SidebarComponent {
     },
     {
       id: 'planejamento',
-      label: 'Planejamento e relatórios',
+      label: 'Planejamento tributário',
       icon: 'insights',
       children: [
+        { label: 'Plano e simulação', icon: 'compare_arrows', route: '/plano-tributario' },
         { label: 'Saúde Fiscal', icon: 'health_and_safety', route: '/saude-fiscal' },
-        { label: 'Relatórios fiscais', icon: 'summarize', route: '/relatorios-fiscais' },
-        { label: 'Plano Tributário', icon: 'insights', route: '/plano-tributario' },
+      ],
+    },
+    {
+      id: 'relatorios',
+      label: 'Relatórios',
+      icon: 'summarize',
+      children: [
+        { label: 'Central de relatórios', icon: 'dashboard_customize', route: '/relatorios' },
+        { label: 'Documentos e score', icon: 'description', route: '/relatorios/documentos' },
+        { label: 'Apurações', icon: 'calculate', route: '/relatorios/apuracoes' },
+        { label: 'Recebimentos antecipados', icon: 'savings', route: '/relatorios/recebimentos' },
+        { label: 'Lançamentos fiscais', icon: 'receipt_long', route: '/relatorios/lancamentos' },
+        { label: 'Saúde fiscal por empresa', icon: 'health_and_safety', route: '/relatorios/saude' },
+        { label: 'Parametrização', icon: 'tune', route: '/relatorios/parametrizacao' },
+        { label: 'Pré-emissão', icon: 'rule', route: '/relatorios/preemissao' },
       ],
     },
     {

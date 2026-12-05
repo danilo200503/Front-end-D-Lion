@@ -1,0 +1,21 @@
+.csv { display: flex; flex-direction: column; gap: 16px; }
+.csv__header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+.csv__atalhos { display: flex; gap: 8px; }
+.csv__colunas { display: grid; grid-template-columns: 1.2fr 1fr; gap: 16px; align-items: start; }
+.csv__envio, .csv__guia, .csv__resultado { padding: 20px; h2 { margin: 0 0 10px; font-size: 16px; } h3 { margin: 16px 0 6px; font-size: 14px; } }
+.csv__empresa { width: 100%; }
+.csv__drop { margin-top: 8px; border: 2px dashed var(--dl-gray-200); border-radius: var(--dl-radius); padding: 36px 16px; text-align: center; color: var(--dl-gray-500); transition: border-color .15s, background .15s; mat-icon { font-size: 40px; width: 40px; height: 40px; color: var(--dl-gold); } p { margin: 8px 0 14px; font-size: 13px; } }
+.csv__drop--ativo { border-color: var(--dl-gold); background: var(--dl-gold-light); }
+.csv__btn { display: inline-block; background: var(--dl-gold); color: var(--dl-black); font-weight: 600; font-size: 13px; padding: 10px 18px; border-radius: 8px; cursor: pointer; &:hover { background: var(--dl-gold-dark); } }
+.csv__erro { color: #b3261e; font-size: 13px; }
+.csv__guia ul { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 9px; font-size: 13px; }
+.csv__guia code { background: var(--dl-gray-100, #f3f3f3); padding: 1px 6px; border-radius: 4px; font-size: 12px; }
+.csv__obrig { margin-left: 6px; font-size: 10px; text-transform: uppercase; letter-spacing: .04em; color: #1f6b3a; }
+.csv__resultado-topo { display: flex; justify-content: space-between; align-items: center; }
+.csv__kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; div { background: var(--dl-gray-50, #f7f7f5); border-radius: 8px; padding: 10px 14px; display: flex; flex-direction: column; } span { font-size: 12px; color: var(--dl-gray-500); } strong { font-size: 22px; } }
+.csv__empresas { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; li { display: flex; align-items: center; gap: 8px; font-size: 13px; padding: 8px 12px; border-radius: 8px; background: #e8f3ec; } mat-icon { font-size: 18px; width: 18px; height: 18px; } em { margin-left: auto; font-size: 12px; } }
+.csv__empresas .csv__empresas--alerta { background: #fff4d6; color: #7a5a00; }
+.csv__arquivo { margin-top: 16px; p { display: flex; align-items: center; gap: 6px; margin: 0 0 6px; font-size: 13px; } mat-icon { font-size: 18px; width: 18px; height: 18px; } }
+.csv__nota { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 13px; padding: 5px 0; border-top: 1px solid var(--dl-gray-100, #eee); }
+.csv__avisos { margin-top: 8px; padding: 10px 12px; border-radius: 8px; background: #fff4d6; font-size: 12px; ul { margin: 4px 0 0; padding-left: 18px; } }
+@media (max-width: 900px) { .csv__colunas { grid-template-columns: 1fr; } }

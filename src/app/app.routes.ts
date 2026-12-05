@@ -149,9 +149,10 @@ export const routes: Routes = [
         loadChildren: () => import('./features/parametrizacao/parametrizacao.routes').then((m) => m.PARAMETRIZACAO_ROUTES),
       },
       {
-        path: 'relatorios-fiscais',
+        path: 'relatorios',
         loadChildren: () => import('./features/relatorios-fiscais/relatorios-fiscais.routes').then((m) => m.RELATORIOS_FISCAIS_ROUTES),
       },
+      { path: 'relatorios-fiscais', redirectTo: 'relatorios', pathMatch: 'full' },
       {
         path: 'pre-emissao',
         loadChildren: () => import('./features/pre-emissao/pre-emissao.routes').then((m) => m.PRE_EMISSAO_ROUTES),
