@@ -1,4 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { ConfirmacaoService } from '../../shared/components/confirm-dialog/confirmacao.service';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { MatCardModule } from '@angular/material/card';
@@ -27,6 +28,7 @@ interface ResultadoArquivo {
 export class CsvUploadComponent {
   private readonly fiscal = inject(FiscalService);
   readonly empresaAtiva = inject(EmpresaAtivaService);
+  private readonly confirmacao = inject(ConfirmacaoService);
 
   readonly arrastando = signal(false);
   readonly enviando = signal(false);
@@ -79,6 +81,19 @@ export class CsvUploadComponent {
   }
 
   private enviar(files: File[]): void {
+    const csvs = files.filter((f) => /\.(csv|txt)$/i.test(f.name));
+    if (!this.empresaAtiva.ativaId() || !csvs.length) {
+      this.enviarConfirmado(files); // só mostra o erro adequado
+      return;
+    }
+    this.confirmacao.confirmar({
+      titulo: 'Importar CSV',
+      mensagem: `Importar ${csvs.length} arquivo(s) (${csvs.map((a) => a.name).join(', ')}) para a empresa "${this.empresaAtiva.nomeAtiva()}"?`,
+      textoConfirmar: 'Importar',
+    }).subscribe((ok) => { if (ok) this.enviarConfirmado(files); });
+  }
+
+  private enviarConfirmado(files: File[]): void {
     const clienteId = this.empresaAtiva.ativaId();
     if (!clienteId) {
       this.erro.set('Selecione a empresa ativa (no topo da tela) antes de enviar.');
