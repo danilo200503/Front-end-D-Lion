@@ -8,6 +8,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
+import { EmpresaAtivaService } from '../../core/services/empresa-ativa.service';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { DadosRelatorios, FiltrosRelatorio, IdRelatorio, RELATORIOS, RelatoriosFiscaisService } from '../../core/services/relatorios-fiscais.service';
 
@@ -21,11 +22,12 @@ import { DadosRelatorios, FiltrosRelatorio, IdRelatorio, RELATORIOS, RelatoriosF
 export class RelatoriosFiscaisComponent implements OnInit {
   private readonly service = inject(RelatoriosFiscaisService);
   private readonly snackBar = inject(MatSnackBar);
+  readonly empresaAtiva = inject(EmpresaAtivaService);
 
   readonly relatorios = RELATORIOS;
   readonly carregando = signal(true);
   readonly dados = signal<DadosRelatorios | null>(null);
-  readonly clienteId = signal('');
+  readonly clienteId = signal(this.empresaAtiva.ativaId());
   readonly de = signal('');
   readonly ate = signal('');
 

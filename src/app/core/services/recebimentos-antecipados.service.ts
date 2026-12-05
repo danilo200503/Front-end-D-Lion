@@ -2,6 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, map, catchError, throwError } from 'rxjs';
 import { environment } from '@env/environment';
+import { EmpresaAtivaService } from './empresa-ativa.service';
 import { ApiResponse } from '../models/api-response.model';
 import {
   RecebimentoAntecipado,
@@ -12,11 +13,12 @@ import {
 @Injectable({ providedIn: 'root' })
 export class RecebimentosAntecipadosService {
   private readonly http = inject(HttpClient);
+  private readonly empresaAtiva = inject(EmpresaAtivaService);
   private readonly baseUrl = `${environment.apiUrl}/recebimentos-antecipados`;
 
   listar(): Observable<RecebimentoAntecipado[]> {
     return this.http.get<ApiResponse<RecebimentoAntecipado[]>>(this.baseUrl).pipe(
-      map((res) => res.data),
+      map((res) => this.empresaAtiva.filtrar(res.data, (r) => r.clienteId)),
       catchError((e) => this.tratarErro(e))
     );
   }

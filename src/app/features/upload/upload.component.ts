@@ -1,13 +1,14 @@
 import { Component, OnInit, signal, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { MatDialog, MatDialogModule } from '@angular/material/dialog';
+import { ConfirmDialogComponent } from '../../shared/components/confirm-dialog/confirm-dialog.component';
+import { EmpresaAtivaService } from '../../core/services/empresa-ativa.service';
 import { RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { MatSelectModule } from '@angular/material/select';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { EmpresaChipComponent } from '../../shared/components/empresa-chip/empresa-chip.component';
-import { ClientesService } from '../../core/services/clientes.service';
-import { Cliente } from '../../core/models/cliente.model';
 import { EmptyStateComponent } from '../../shared/components/empty-state/empty-state.component';
 import { FiscalService } from '../../core/services/fiscal.service';
 import { FiscalDocument, FiscalDocumentStatus } from '../../core/models/fiscal-document.model';
@@ -15,20 +16,18 @@ import { FiscalDocument, FiscalDocumentStatus } from '../../core/models/fiscal-d
 @Component({
   selector: 'dl-upload',
   standalone: true,
-  imports: [CommonModule, RouterLink, FormsModule, MatSelectModule, MatFormFieldModule, EmpresaChipComponent, EmptyStateComponent, MatSnackBarModule],
+  imports: [CommonModule, RouterLink, FormsModule, MatSelectModule, MatFormFieldModule, EmpresaChipComponent, EmptyStateComponent, MatSnackBarModule, MatDialogModule],
   templateUrl: './upload.component.html',
   styleUrl: './upload.component.scss',
 })
 export class UploadComponent implements OnInit {
   private readonly fiscalService = inject(FiscalService);
   private readonly snackBar = inject(MatSnackBar);
-  private readonly clientesService = inject(ClientesService);
+  private readonly dialog = inject(MatDialog);
+  readonly empresaAtiva = inject(EmpresaAtivaService);
 
-  readonly clientes = signal<Cliente[]>([]);
-  /** Empresa escolhida para o próximo envio ('' = identificar pelo CNPJ). */
-  readonly clienteEnvio = signal('');
-  /** Filtro da lista: '' todas, 'sem' sem empresa, ou o id de um cliente. */
-  readonly filtroEmpresa = signal('');
+  /** Lista: 'ativa' (padrão), 'sem' (sem empresa identificada) ou 'todas'. */
+  readonly filtroEmpresa = signal<'ativa' | 'sem' | 'todas'>('ativa');
   readonly ultimoEnvio = signal<FiscalDocument[]>([]);
 
   readonly isDragOver = signal(false);
@@ -39,9 +38,9 @@ export class UploadComponent implements OnInit {
   get historico(): FiscalDocument[] {
     const f = this.filtroEmpresa();
     const todos = this.fiscalService.documentos();
-    if (!f) return todos;
+    if (f === 'todas') return todos;
     if (f === 'sem') return todos.filter((d) => !d.empresaIdentificada);
-    return todos.filter((d) => d.empresaIdentificada?.clienteId === f);
+    return todos.filter((d) => d.empresaIdentificada?.clienteId === this.empresaAtiva.ativaId());
   }
 
   /** Resumo do último envio agrupado por empresa. */
@@ -57,13 +56,12 @@ export class UploadComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.clientesService.listar().subscribe({ next: (l) => this.clientes.set(l) });
     this.carregarHistorico();
   }
 
   private carregarHistorico(): void {
     this.carregando.set(true);
-    this.fiscalService.buscarDocumentos().subscribe({
+    this.fiscalService.buscarDocumentos({ todas: true }).subscribe({
       next: () => this.carregando.set(false),
       error: (erro: Error) => {
         this.erroCarregamento.set(erro.message);
@@ -116,7 +114,29 @@ export class UploadComponent implements OnInit {
     URL.revokeObjectURL(url);
   }
 
+  excluir(doc: FiscalDocument): void {
+    this.dialog.open(ConfirmDialogComponent, {
+      data: {
+        titulo: 'Excluir arquivo enviado',
+        mensagem: `Excluir "${doc.nomeArquivo}"? As análises deste documento serão removidas; lançamentos já feitos continuam, sem o vínculo com o arquivo. Esta ação não pode ser desfeita.`,
+        textoConfirmar: 'Excluir',
+        destrutivo: true,
+      },
+    }).afterClosed().subscribe((ok: boolean | undefined) => {
+      if (!ok) return;
+      this.fiscalService.excluirDocumento(doc.id).subscribe({
+        next: () => this.snackBar.open('Arquivo excluído.', 'Fechar', { duration: 3000 }),
+        error: (e: Error) => this.snackBar.open(`Erro ao excluir: ${e.message}`, 'Fechar', { duration: 4000 }),
+      });
+    });
+  }
+
   private enviarArquivos(files: File[]): void {
+    const clienteId = this.empresaAtiva.ativaId();
+    if (!clienteId) {
+      this.erroCarregamento.set('Selecione a empresa ativa (no topo da tela) antes de enviar arquivos.');
+      return;
+    }
     const aceitos = files.filter((f) => /\.(xml|csv)$/i.test(f.name));
 
     if (aceitos.length === 0) {
@@ -132,8 +152,8 @@ export class UploadComponent implements OnInit {
     aceitos.forEach((file) => {
       const ehCsv = file.name.toLowerCase().endsWith('.csv');
       const requisicao = ehCsv
-        ? this.fiscalService.enviarCsv(file, this.clienteEnvio() || undefined)
-        : this.fiscalService.enviarXml(file, this.clienteEnvio() || undefined);
+        ? this.fiscalService.enviarCsv(file, clienteId)
+        : this.fiscalService.enviarXml(file, clienteId);
       (requisicao as import('rxjs').Observable<unknown>).subscribe({
         next: (resposta) => {
           this.enviando.set(false);

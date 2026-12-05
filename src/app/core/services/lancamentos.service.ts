@@ -2,12 +2,14 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, map, catchError, throwError } from 'rxjs';
 import { environment } from '@env/environment';
+import { EmpresaAtivaService } from './empresa-ativa.service';
 import { ApiResponse } from '../models/api-response.model';
 import { LancamentoFiscal, LancamentoFiscalPayload } from '../models/lancamento.model';
 
 @Injectable({ providedIn: 'root' })
 export class LancamentosService {
   private readonly http = inject(HttpClient);
+  private readonly empresaAtiva = inject(EmpresaAtivaService);
   private readonly baseUrl = `${environment.apiUrl}/lancamentos`;
 
   listar(filtros?: { tipo?: string; naturezaOperacao?: string }): Observable<LancamentoFiscal[]> {
@@ -16,7 +18,7 @@ export class LancamentosService {
     if (filtros?.naturezaOperacao) params['naturezaOperacao'] = filtros.naturezaOperacao;
 
     return this.http.get<ApiResponse<LancamentoFiscal[]>>(this.baseUrl, { params }).pipe(
-      map((res) => res.data),
+      map((res) => this.empresaAtiva.filtrar(res.data, (l) => l.clienteId)),
       catchError((erro) => this.tratarErro(erro))
     );
   }

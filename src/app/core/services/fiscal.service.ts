@@ -2,12 +2,14 @@ import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, map, catchError, throwError, tap } from 'rxjs';
 import { environment } from '@env/environment';
+import { EmpresaAtivaService } from './empresa-ativa.service';
 import { ApiResponse } from '../models/api-response.model';
 import { FiscalDocument, FiscalAnalysisHistorico } from '../models/fiscal-document.model';
 
 @Injectable({ providedIn: 'root' })
 export class FiscalService {
   private readonly http = inject(HttpClient);
+  private readonly empresaAtiva = inject(EmpresaAtivaService);
   private readonly baseUrl = `${environment.apiUrl}/fiscal`;
 
     readonly documentos = signal<FiscalDocument[]>([]);
@@ -36,10 +38,19 @@ export class FiscalService {
     );
   }
 
-    buscarDocumentos(): Observable<FiscalDocument[]> {
+    /** Por padrão traz só os documentos da empresa ativa; `todas` ignora o filtro (uso restrito à tela de arquivos). */
+    buscarDocumentos(opcoes: { todas?: boolean } = {}): Observable<FiscalDocument[]> {
     return this.http.get<ApiResponse<FiscalDocument[]>>(this.baseUrl).pipe(
-      map((res) => res.data),
+      map((res) => (opcoes.todas ? res.data : this.empresaAtiva.filtrar(res.data, (d) => d.empresaIdentificada?.clienteId))),
       tap((lista) => this.documentos.set(lista)),
+      catchError((erro) => this.tratarErro(erro))
+    );
+  }
+
+    excluirDocumento(id: string): Observable<void> {
+    return this.http.delete<ApiResponse<unknown>>(`${this.baseUrl}/${id}`).pipe(
+      map(() => undefined),
+      tap(() => this.documentos.update((l) => l.filter((d) => d.id !== id))),
       catchError((erro) => this.tratarErro(erro))
     );
   }
@@ -53,7 +64,7 @@ export class FiscalService {
 
     buscarHistoricoAnalises(): Observable<FiscalAnalysisHistorico[]> {
     return this.http.get<ApiResponse<FiscalAnalysisHistorico[]>>(`${this.baseUrl}/historico/analises`).pipe(
-      map((res) => res.data),
+      map((res) => this.empresaAtiva.filtrar(res.data, (h) => h.document?.empresaIdentificada?.clienteId)),
       catchError((erro) => this.tratarErro(erro))
     );
   }

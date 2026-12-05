@@ -1,5 +1,6 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { EmpresaAtivaService } from '../../../core/services/empresa-ativa.service';
 import { Router, RouterLink } from '@angular/router';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatCardModule } from '@angular/material/card';
@@ -72,7 +73,7 @@ export class LancamentoFormPageComponent implements OnInit {
   readonly clientes = signal<Cliente[]>([]);
   readonly salvando = signal(false);
   readonly form = this.fb.nonNullable.group({
-    clienteId: [''],
+    clienteId: [inject(EmpresaAtivaService).ativaId()],
     tipo: ['NOTA', Validators.required],
     naturezaOperacao: ['SAIDA', Validators.required],
     dataCompetencia: [new Date().toISOString().slice(0, 10), Validators.required],

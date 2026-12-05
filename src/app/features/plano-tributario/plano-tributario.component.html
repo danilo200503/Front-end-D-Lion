@@ -60,6 +60,14 @@
           <p class="pt__destaque"><mat-icon>savings</mat-icon> Frente ao regime atual cadastrado, a simulação aponta diferença de <strong>R$ {{ r.simulacao.economiaAnualFrenteAoAtual | number: '1.2-2' : 'pt-BR' }}/ano</strong> — validar com o contador antes de qualquer decisão.</p>
         }
 
+        @if (r.simulacao.ibsCbs; as ib) {
+          <div class="pt__ibs">
+            <h3><mat-icon>account_balance</mat-icon> Reforma tributária (IBS/CBS) — informativo</h3>
+            <p><strong>R$ {{ ib.valorEstimadoAnual | number: '1.2-2' }}</strong> por ano estimados sobre a receita (CBS {{ ib.cbsPercentual }}% + IBS {{ ib.ibsPercentual }}%), sem somar aos regimes acima.</p>
+            <ul>@for (o of ib.observacoes; track o) { <li>{{ o }}</li> }</ul>
+          </div>
+        }
+
         <div class="pt__listas">
           @if (r.simulacao.oportunidades.length) {
             <div><h3><mat-icon>lightbulb</mat-icon> Oportunidades</h3><ul>@for (x of r.simulacao.oportunidades; track x) { <li>{{ x }}</li> }</ul></div>

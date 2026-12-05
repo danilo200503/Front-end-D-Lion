@@ -4,7 +4,12 @@
   <div class="main-layout__content">
     <dl-header></dl-header>
     <main class="main-layout__body">
-      <router-outlet></router-outlet>
+      @if (empresaAtiva.pronto()) {
+        <!-- Trocar a empresa ativa recria a tela atual, recarregando os dados só dela. -->
+        @for (v of [empresaAtiva.versao()]; track v) {
+          <router-outlet></router-outlet>
+        }
+      }
     </main>
   </div>
 </div>

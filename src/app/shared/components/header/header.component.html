@@ -10,12 +10,22 @@
     </button>
     <dl-logo [size]="26" [showWordmark]="false" class="dl-header__logo"></dl-logo>
     <div>
-      <h2>Dashboard</h2>
-      <p class="dl-text-muted">Visão geral da sua operação</p>
+      <h2>{{ titulo().t }}</h2>
+      <p class="dl-text-muted">{{ titulo().s }}</p>
     </div>
   </div>
 
   <div class="dl-header__actions">
+    <label class="dl-header__empresa">
+      <span class="material-icons">domain</span>
+      <span class="dl-header__empresa-txt">
+        <small>Empresa ativa</small>
+        <select [value]="empresaAtiva.ativaId()" (change)="empresaAtiva.selecionar($any($event.target).value)" aria-label="Empresa ativa">
+          @if (empresaAtiva.clientes().length === 0) { <option value="">Nenhuma empresa cadastrada</option> }
+          @for (c of empresaAtiva.clientes(); track c.id) { <option [value]="c.id" [selected]="c.id === empresaAtiva.ativaId()">{{ c.empresa || c.nome }}</option> }
+        </select>
+      </span>
+    </label>
     <button class="dl-header__icon-btn" type="button" aria-label="Notificações">
       <span class="material-icons">notifications_none</span>
     </button>
@@ -30,7 +40,8 @@
         <div class="dl-header__avatar">{{ usuario?.nome?.charAt(0) ?? 'U' }}</div>
         <div class="dl-header__user-info">
           <span class="dl-header__user-name">{{ usuario?.nome ?? 'Usuário' }}</span>
-          <span class="dl-header__user-role dl-text-muted">Administrador</span>
+          <span class="dl-header__user-role dl-text-muted">{{ usuario?.cargo || 'Administrador' }}</span>
+          <span class="dl-header__user-extra dl-text-muted">{{ usuario?.telefone || usuario?.email }}</span>
         </div>
       </button>
       <button class="dl-header__icon-btn" type="button" (click)="sair()" aria-label="Sair">

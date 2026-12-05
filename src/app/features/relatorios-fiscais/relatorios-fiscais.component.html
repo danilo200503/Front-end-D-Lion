@@ -11,13 +11,7 @@
   </div>
 
   <mat-card class="dl-card rf__filtros">
-    <mat-form-field appearance="outline">
-      <mat-label>Empresa</mat-label>
-      <mat-select [ngModel]="clienteId()" (ngModelChange)="clienteId.set($event)">
-        <mat-option value="">Todas as empresas</mat-option>
-        @for (e of empresas(); track e.id) { <mat-option [value]="e.id">{{ e.empresa || e.nome }}</mat-option> }
-      </mat-select>
-    </mat-form-field>
+    <div class="rf__ativa"><mat-icon>domain</mat-icon><div><small>Empresa ativa</small><strong>{{ nomeEmpresa() }}</strong></div></div>
     <mat-form-field appearance="outline"><mat-label>De (competência)</mat-label><input matInput type="month" [ngModel]="de()" (ngModelChange)="de.set($event)" /></mat-form-field>
     <mat-form-field appearance="outline"><mat-label>Até (competência)</mat-label><input matInput type="month" [ngModel]="ate()" (ngModelChange)="ate.set($event)" /></mat-form-field>
   </mat-card>

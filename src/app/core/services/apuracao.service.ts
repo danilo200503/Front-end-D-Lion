@@ -2,17 +2,19 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, map, catchError, throwError } from 'rxjs';
 import { environment } from '@env/environment';
+import { EmpresaAtivaService } from './empresa-ativa.service';
 import { ApiResponse } from '../models/api-response.model';
 import { Apuracao, ApuracaoPayload } from '../models/apuracao.model';
 
 @Injectable({ providedIn: 'root' })
 export class ApuracaoService {
   private readonly http = inject(HttpClient);
+  private readonly empresaAtiva = inject(EmpresaAtivaService);
   private readonly baseUrl = `${environment.apiUrl}/apuracao`;
 
   listar(): Observable<Apuracao[]> {
     return this.http.get<ApiResponse<Apuracao[]>>(this.baseUrl).pipe(
-      map((res) => res.data),
+      map((res) => this.empresaAtiva.filtrar(res.data, (a) => a.clienteId)),
       catchError((erro) => this.tratarErro(erro))
     );
   }

@@ -6,6 +6,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
+import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatSelectModule } from '@angular/material/select';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
@@ -19,7 +20,7 @@ import { ConfirmDialogComponent } from '../../shared/components/confirm-dialog/c
   standalone: true,
   imports: [
     CommonModule, ReactiveFormsModule, MatCardModule, MatIconModule, MatButtonModule, MatFormFieldModule,
-    MatInputModule, MatSelectModule, MatTooltipModule, MatDialogModule, MatSnackBarModule,
+    MatInputModule, MatSelectModule, MatSlideToggleModule, MatTooltipModule, MatDialogModule, MatSnackBarModule,
   ],
   templateUrl: './pre-emissao.component.html',
   styleUrl: './pre-emissao.component.scss',
@@ -55,6 +56,7 @@ export class PreEmissaoComponent implements OnInit {
     uf: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(2)]],
     municipio: ['', Validators.required],
     serie: ['1'],
+    contribuinteIbsCbs: [false],
   });
 
   readonly notaForm = this.fb.nonNullable.group({
@@ -84,7 +86,7 @@ export class PreEmissaoComponent implements OnInit {
     this.service.obterEmissor().subscribe({
       next: (e) => {
         this.emissor.set(e);
-        if (e) this.emissorForm.patchValue({ ...e, inscricaoEstadual: e.inscricaoEstadual ?? '', inscricaoMunicipal: e.inscricaoMunicipal ?? '', cnae: e.cnae ?? '' });
+        if (e) this.emissorForm.patchValue({ ...e, contribuinteIbsCbs: !!e.contribuinteIbsCbs, inscricaoEstadual: e.inscricaoEstadual ?? '', inscricaoMunicipal: e.inscricaoMunicipal ?? '', cnae: e.cnae ?? '' });
         else this.editandoEmissor.set(true);
         this.carregarNotas();
       },
@@ -164,6 +166,8 @@ export class PreEmissaoComponent implements OnInit {
       valorTotal: [i?.valorTotal ?? 0],
       aliquotaIcms: [i?.aliquotaIcms ?? null],
       aliquotaIss: [i?.aliquotaIss ?? null],
+      aliquotaCbs: [i?.aliquotaCbs ?? null],
+      aliquotaIbs: [i?.aliquotaIbs ?? null],
     });
     const recalcula = () => {
       const v = g.getRawValue();
@@ -206,6 +210,8 @@ export class PreEmissaoComponent implements OnInit {
         valorTotal: Number(i['valorTotal']) || 0,
         aliquotaIcms: i['aliquotaIcms'] === null || i['aliquotaIcms'] === '' ? undefined : Number(i['aliquotaIcms']),
         aliquotaIss: i['aliquotaIss'] === null || i['aliquotaIss'] === '' ? undefined : Number(i['aliquotaIss']),
+        aliquotaCbs: i['aliquotaCbs'] === null || i['aliquotaCbs'] === '' ? undefined : Number(i['aliquotaCbs']),
+        aliquotaIbs: i['aliquotaIbs'] === null || i['aliquotaIbs'] === '' ? undefined : Number(i['aliquotaIbs']),
       })),
     };
     const id = this.notaAtualId();

@@ -11,6 +11,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { ParametrizacaoService } from '../../core/services/parametrizacao.service';
+import { EmpresaAtivaService } from '../../core/services/empresa-ativa.service';
 import { ClientesService } from '../../core/services/clientes.service';
 import { PerfilFiscal, ROTULOS_ATIVIDADE, ROTULOS_REGIME } from '../../core/models/parametrizacao.model';
 
@@ -32,6 +33,7 @@ export class ParametrizacaoFormComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly service = inject(ParametrizacaoService);
   private readonly clientes = inject(ClientesService);
+  private readonly empresaAtiva = inject(EmpresaAtivaService);
   private readonly snackBar = inject(MatSnackBar);
 
   readonly ufs = UFS;
@@ -42,7 +44,8 @@ export class ParametrizacaoFormComponent implements OnInit {
     { v: 'MEI', r: 'MEI' },
     { v: 'ME', r: 'Microempresa (ME)' },
     { v: 'EPP', r: 'Empresa de pequeno porte (EPP)' },
-    { v: 'DEMAIS', r: 'Demais' },
+    { v: 'MEDIO', r: 'Médio porte' },
+    { v: 'GRANDE', r: 'Grande porte' },
   ];
 
   readonly clienteId = signal<string | null>(this.route.snapshot.paramMap.get('clienteId'));
@@ -85,6 +88,10 @@ export class ParametrizacaoFormComponent implements OnInit {
     substituicaoTributaria: [false],
     pisCofinsRegime: [''],
     desoneracaoFolha: [false],
+    contribuinteIbsCbs: [false],
+    regimeIbsCbs: [''],
+    aliquotaCbsPercentual: [null as number | null],
+    aliquotaIbsPercentual: [null as number | null],
     numeroFuncionarios: [null as number | null],
     folhaMensalMedia: [null as number | null],
     aliquotaRatPercentual: [null as number | null],
@@ -152,6 +159,9 @@ export class ParametrizacaoFormComponent implements OnInit {
       numeroFuncionarios: num(v.numeroFuncionarios),
       folhaMensalMedia: num(v.folhaMensalMedia),
       aliquotaRatPercentual: num(v.aliquotaRatPercentual),
+      aliquotaCbsPercentual: num(v.aliquotaCbsPercentual),
+      aliquotaIbsPercentual: num(v.aliquotaIbsPercentual),
+      regimeIbsCbs: v.contribuinteIbsCbs ? v.regimeIbsCbs : '',
       anexoSimples: v.regimeTributario === 'SIMPLES_NACIONAL' ? v.anexoSimples : '',
       pisCofinsRegime: v.regimeTributario === 'SIMPLES_NACIONAL' ? '' : v.pisCofinsRegime,
     } as unknown as PerfilFiscal;
@@ -162,6 +172,7 @@ export class ParametrizacaoFormComponent implements OnInit {
       this.service.salvar(clienteId, perfil).subscribe({
         next: () => {
           this.salvando.set(false);
+          this.empresaAtiva.recarregarLista();
           this.snackBar.open('Parametrização salva.', 'Fechar', { duration: 3000 });
           this.router.navigate(['/parametrizacao']);
         },

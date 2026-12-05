@@ -6,6 +6,9 @@ export interface User {
   email: string;
   role: UserRole;
   avatarUrl?: string;
+  cargo?: string;
+  telefone?: string;
+  empresaNome?: string;
   escritorioId?: string;
 }
 
