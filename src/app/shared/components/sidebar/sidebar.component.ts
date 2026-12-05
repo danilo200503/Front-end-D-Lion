@@ -84,6 +84,7 @@ export class SidebarComponent {
       icon: 'insights',
       children: [
         { label: 'Saúde Fiscal', icon: 'health_and_safety', route: '/saude-fiscal' },
+        { label: 'Relatórios fiscais', icon: 'summarize', route: '/relatorios-fiscais' },
         { label: 'Plano Tributário', icon: 'insights', route: '/plano-tributario' },
       ],
     },

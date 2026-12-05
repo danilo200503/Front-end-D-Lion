@@ -1,0 +1,49 @@
+<div class="rf">
+  <div class="rf__header">
+    <div>
+      <h1 class="dl-display">Relatórios fiscais</h1>
+      <p class="dl-text-muted">Relatórios da atividade do sistema, em Excel (.xlsx) e PDF. Escolha a empresa e o período e exporte.</p>
+    </div>
+    <div class="rf__todos">
+      <button mat-flat-button color="primary" [disabled]="carregando()" (click)="exportar('todos', 'pdf')"><mat-icon>picture_as_pdf</mat-icon> Consolidado em PDF</button>
+      <button mat-stroked-button [disabled]="carregando()" (click)="exportar('todos', 'xlsx')"><mat-icon>table_view</mat-icon> Consolidado em Excel</button>
+    </div>
+  </div>
+
+  <mat-card class="dl-card rf__filtros">
+    <mat-form-field appearance="outline">
+      <mat-label>Empresa</mat-label>
+      <mat-select [ngModel]="clienteId()" (ngModelChange)="clienteId.set($event)">
+        <mat-option value="">Todas as empresas</mat-option>
+        @for (e of empresas(); track e.id) { <mat-option [value]="e.id">{{ e.empresa || e.nome }}</mat-option> }
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field appearance="outline"><mat-label>De (competência)</mat-label><input matInput type="month" [ngModel]="de()" (ngModelChange)="de.set($event)" /></mat-form-field>
+    <mat-form-field appearance="outline"><mat-label>Até (competência)</mat-label><input matInput type="month" [ngModel]="ate()" (ngModelChange)="ate.set($event)" /></mat-form-field>
+  </mat-card>
+  @if (clienteId()) {
+    <p class="dl-text-muted rf__nota">Documentos fiscais são ligados à empresa pelo CNPJ do emitente (precisa estar no cadastro). Rascunhos de pré-emissão não são filtrados por empresa.</p>
+  }
+
+  @if (carregando()) {
+    <p class="dl-text-muted">Carregando dados do sistema...</p>
+  } @else {
+    <div class="rf__grid">
+      @for (r of relatorios; track r.id) {
+        <mat-card class="dl-card rf__card">
+          <div class="rf__card-topo">
+            <mat-icon>{{ r.icone }}</mat-icon>
+            <span class="rf__qtd">{{ contagens()[r.id] }} registro(s)</span>
+          </div>
+          <h2>{{ r.titulo }}</h2>
+          <p class="dl-text-muted">{{ r.descricao }}</p>
+          <div class="rf__acoes">
+            <button mat-flat-button color="primary" [disabled]="contagens()[r.id] === 0" (click)="exportar(r.id, 'xlsx')"><mat-icon>table_view</mat-icon> Excel</button>
+            <button mat-stroked-button [disabled]="contagens()[r.id] === 0" (click)="exportar(r.id, 'pdf')"><mat-icon>picture_as_pdf</mat-icon> PDF</button>
+          </div>
+        </mat-card>
+      }
+    </div>
+    <p class="dl-text-muted rf__nota">Relatórios gerados como ferramenta de apoio. Não substituem a conferência do contador responsável.</p>
+  }
+</div>
