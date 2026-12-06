@@ -99,9 +99,9 @@
                     <mat-form-field appearance="outline"><mat-label>{{ simples ? 'CSOSN' : 'CST' }}</mat-label><input matInput formControlName="cst" /></mat-form-field>
                   }
                   <mat-form-field appearance="outline"><mat-label>Quantidade</mat-label><input matInput type="number" formControlName="quantidade" /></mat-form-field>
-                  <mat-form-field appearance="outline"><mat-label>Valor unitário</mat-label><input matInput type="number" formControlName="valorUnitario" /></mat-form-field>
-                  <mat-form-field appearance="outline"><mat-label>Desconto</mat-label><input matInput type="number" formControlName="desconto" /></mat-form-field>
-                  <mat-form-field appearance="outline"><mat-label>Valor total</mat-label><input matInput type="number" formControlName="valorTotal" /></mat-form-field>
+                  <mat-form-field appearance="outline"><mat-label>Valor unitário</mat-label><input matInput type="text" inputmode="decimal" dlMoeda formControlName="valorUnitario" /></mat-form-field>
+                  <mat-form-field appearance="outline"><mat-label>Desconto</mat-label><input matInput type="text" inputmode="decimal" dlMoeda formControlName="desconto" /></mat-form-field>
+                  <mat-form-field appearance="outline"><mat-label>Valor total</mat-label><input matInput type="text" inputmode="decimal" dlMoeda formControlName="valorTotal" /></mat-form-field>
                   @if (ehNfe) {
                     <mat-form-field appearance="outline"><mat-label>Alíquota ICMS (%)</mat-label><input matInput type="number" formControlName="aliquotaIcms" /></mat-form-field>
                   } @else {

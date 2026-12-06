@@ -54,4 +54,28 @@ export interface ApuracaoPayload {
   receitaBrutaUltimos12Meses?: number;
   totalDebitos?: number;
   totalCreditos?: number;
+  // Lucro Presumido / Lucro Real
+  devolucoesCancelamentos?: number;
+  icmsDebitos?: number; icmsCreditos?: number;
+  ipiDebitos?: number; ipiCreditos?: number;
+  issDevido?: number;
+  pisCreditos?: number; cofinsCreditos?: number;
+  retencaoIrrf?: number; retencaoCsll?: number; retencaoPis?: number; retencaoCofins?: number; retencaoIss?: number;
+  receitasPorAtividade?: Record<string, number>;
+  outrosAcrescimos?: number;
+  modalidadeLucroReal?: 'TRIMESTRAL' | 'MENSAL_BALANCETE';
+  mesesAcumulados?: number;
+  lucroContabil?: number;
+  adicoes?: AjusteLalur[];
+  exclusoes?: AjusteLalur[];
+  prejuizoFiscalAnterior?: number;
+  baseNegativaCsllAnterior?: number;
+  estimativaIrpjPaga?: number;
+  estimativaCsllPaga?: number;
+}
+
+export interface AjusteLalur {
+  descricao: string;
+  valor: number;
+  natureza?: 'PERMANENTE' | 'TEMPORARIA';
 }

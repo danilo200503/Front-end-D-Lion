@@ -136,7 +136,7 @@
         <h2><mat-icon>groups</mat-icon> Folha de pagamento</h2>
         <div class="pf__grid">
           <mat-form-field appearance="outline"><mat-label>Número de funcionários</mat-label><input matInput type="number" formControlName="numeroFuncionarios" /></mat-form-field>
-          <mat-form-field appearance="outline"><mat-label>Folha mensal média (R$)</mat-label><input matInput type="number" step="0.01" formControlName="folhaMensalMedia" /></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>Folha mensal média (R$)</mat-label><input matInput type="text" inputmode="decimal" dlMoeda formControlName="folhaMensalMedia" /></mat-form-field>
           <mat-form-field appearance="outline"><mat-label>Alíquota RAT (%)</mat-label><input matInput type="number" step="0.01" formControlName="aliquotaRatPercentual" /></mat-form-field>
         </div>
       </mat-card>

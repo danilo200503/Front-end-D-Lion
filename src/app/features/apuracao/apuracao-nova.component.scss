@@ -11,3 +11,6 @@
   &--erro { background: #fbe3e1; color: #8a2a24; } }
 .an__rodape { position: sticky; bottom: 0; display: flex; justify-content: flex-end; gap: 10px; padding: 12px 0; background: var(--dl-gray-50, #f5f6f8); }
 @media (max-width: 800px) { .an__grid { grid-template-columns: 1fr; } .an__s2 { grid-column: span 1; } }
+.an__sub { margin: 16px 0 8px; font-size: 14px; }
+.an__ajuste { display: grid; grid-template-columns: 2fr 1fr 1fr auto; gap: 0 12px; align-items: start; }
+@media (max-width: 800px) { .an__ajuste { grid-template-columns: 1fr; } }

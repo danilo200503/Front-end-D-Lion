@@ -26,6 +26,16 @@ export class ParametrosFiscaisComponent implements OnInit {
   readonly versaoSelecionada = signal<ParametroFiscal | null>(null);
 
   readonly chaves = computed(() => [...new Set(this.parametros().map((p) => p.chave))].sort());
+  /** Tabelas agrupadas pelo regime tributário a que pertencem. */
+  readonly grupos = computed(() => {
+    const ordem = ['Simples Nacional', 'Lucro Presumido', 'Lucro Real', 'Todos os regimes'];
+    const mapa = new Map<string, string[]>();
+    for (const c of this.chaves()) {
+      const g = this.regimeDaChave(c);
+      mapa.set(g, [...(mapa.get(g) ?? []), c]);
+    }
+    return ordem.filter((g) => mapa.has(g)).map((g) => ({ regime: g, chaves: mapa.get(g)! }));
+  });
   readonly versoes = computed(() =>
     this.parametros()
       .filter((p) => p.chave === this.chaveSelecionada())
@@ -70,7 +80,59 @@ export class ParametrosFiscaisComponent implements OnInit {
     });
   }
 
+  regimeDaChave(chave: string): string {
+    if (chave.startsWith('SIMPLES_')) return 'Simples Nacional';
+    if (chave === 'LUCRO_PRESUMIDO_PRESUNCAO') return 'Lucro Presumido';
+    if (chave === 'LUCRO_REAL_COMPENSACAO') return 'Lucro Real';
+    return 'Todos os regimes';
+  }
+
+  /** Itens (rótulo → valor formatado) de uma versão que não é tabela de faixas. */
+  itens(v: ParametroFiscal): { rotulo: string; valor: string }[] {
+    const d = v.dados as Record<string, unknown>;
+    const pct = (n: unknown): string => `${Number(n).toLocaleString('pt-BR', { maximumFractionDigits: 4 })}%`;
+    switch (v.chave) {
+      case 'IRPJ_CSLL':
+        return [
+          { rotulo: 'IRPJ — alíquota', valor: pct(d['irpjAliquota']) },
+          { rotulo: 'IRPJ — adicional', valor: pct(d['irpjAdicionalAliquota']) },
+          { rotulo: 'IRPJ — adicional incide sobre o que exceder (por trimestre)', valor: this.moeda(Number(d['irpjAdicionalLimiteTrimestral'])) },
+          { rotulo: 'CSLL — alíquota', valor: pct(d['csllAliquota']) },
+        ];
+      case 'LUCRO_PRESUMIDO_PRESUNCAO': {
+        const at = (d['atividades'] ?? {}) as Record<string, { irpj: number; csll?: number }>;
+        return Object.entries(at).map(([k, x]) => ({ rotulo: this.rotuloAtividade(k), valor: `IRPJ ${pct(x.irpj)} · CSLL ${x.csll !== undefined ? pct(x.csll) : '—'}` }));
+      }
+      case 'LUCRO_REAL_COMPENSACAO':
+        return [{ rotulo: 'Limite de compensação de prejuízo fiscal e base negativa (% do lucro)', valor: pct(d['limitePercentual']) }];
+      case 'PIS_COFINS_REGIMES': {
+        const c = d['cumulativo'] as { pis: number; cofins: number };
+        const n = d['naoCumulativo'] as { pis: number; cofins: number };
+        return [
+          { rotulo: 'Cumulativo (Lucro Presumido) — PIS', valor: pct(c.pis) }, { rotulo: 'Cumulativo (Lucro Presumido) — COFINS', valor: pct(c.cofins) },
+          { rotulo: 'Não cumulativo (Lucro Real) — PIS', valor: pct(n.pis) }, { rotulo: 'Não cumulativo (Lucro Real) — COFINS', valor: pct(n.cofins) },
+        ];
+      }
+      default:
+        return Object.entries(d).map(([k, x]) => ({ rotulo: k, valor: typeof x === 'object' ? JSON.stringify(x) : String(x) }));
+    }
+  }
+
+  private rotuloAtividade(k: string): string {
+    return ({
+      COMERCIO_INDUSTRIA: 'Comércio e indústria', SERVICOS_GERAIS: 'Serviços em geral', SERVICOS_HOSPITALARES: 'Serviços hospitalares',
+      TRANSPORTE_CARGAS: 'Transporte de cargas', TRANSPORTE_PASSAGEIROS: 'Transporte de passageiros', REVENDA_COMBUSTIVEIS: 'Revenda de combustíveis',
+    } as Record<string, string>)[k] ?? k;
+  }
+
   rotulo(chave: string): string {
+    const nomes: Record<string, string> = {
+      IRPJ_CSLL: 'IRPJ e CSLL — alíquotas e adicional',
+      LUCRO_PRESUMIDO_PRESUNCAO: 'Lucro Presumido — percentuais de presunção',
+      LUCRO_REAL_COMPENSACAO: 'Lucro Real — limite de compensação de prejuízo',
+      PIS_COFINS_REGIMES: 'PIS e COFINS — cumulativo e não cumulativo',
+    };
+    if (nomes[chave]) return nomes[chave];
     const m = /^SIMPLES_ANEXO_(.+)$/.exec(chave);
     if (m) return `Simples Nacional — Anexo ${m[1]}`;
     if (chave === 'SIMPLES_FATOR_R') return 'Simples Nacional — Fator R';

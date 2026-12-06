@@ -17,10 +17,12 @@ import { PerfilFiscal, ROTULOS_ATIVIDADE, ROTULOS_REGIME } from '../../core/mode
 
 const UFS = ['AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MT', 'MS', 'MG', 'PA', 'PB', 'PR', 'PE', 'PI', 'RJ', 'RN', 'RS', 'RO', 'RR', 'SC', 'SP', 'SE', 'TO'];
 
+import { MoedaDirective } from '../../shared/directives/moeda.directive';
+
 @Component({
   selector: 'dl-parametrizacao-form',
   standalone: true,
-  imports: [
+  imports: [MoedaDirective, 
     CommonModule, ReactiveFormsModule, RouterLink, MatCardModule, MatIconModule, MatButtonModule,
     MatFormFieldModule, MatInputModule, MatSelectModule, MatSlideToggleModule, MatSnackBarModule,
   ],

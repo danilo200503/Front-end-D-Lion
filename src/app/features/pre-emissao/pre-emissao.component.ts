@@ -15,10 +15,12 @@ import { PreEmissaoService } from '../../core/services/pre-emissao.service';
 import { EmissorConfig, NotaRascunho, NotaRascunhoPayload, ItemNota } from '../../core/models/pre-emissao.model';
 import { ConfirmDialogComponent } from '../../shared/components/confirm-dialog/confirm-dialog.component';
 
+import { MoedaDirective } from '../../shared/directives/moeda.directive';
+
 @Component({
   selector: 'dl-pre-emissao',
   standalone: true,
-  imports: [
+  imports: [MoedaDirective, 
     CommonModule, ReactiveFormsModule, MatCardModule, MatIconModule, MatButtonModule, MatFormFieldModule,
     MatInputModule, MatSelectModule, MatSlideToggleModule, MatTooltipModule, MatDialogModule, MatSnackBarModule,
   ],
