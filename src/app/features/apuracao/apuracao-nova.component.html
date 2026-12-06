@@ -5,6 +5,8 @@
     <p class="dl-text-muted">Ferramenta de apoio. Valide sempre com o contador responsável antes de recolher.</p>
   </div>
 
+  <dl-apuracao-tax-engine />
+
   <form [formGroup]="form" (ngSubmit)="calcular()" class="an__form">
 
     <mat-card class="dl-card an__sec">
@@ -100,14 +102,96 @@
       </mat-card>
     } @else {
       <mat-card class="dl-card an__sec">
-        <h2><mat-icon>calculate</mat-icon> Débitos e créditos do período</h2>
+        <h2><mat-icon>receipt_long</mat-icon> Receita do mês e ajustes</h2>
+        <p class="dl-text-muted an__dica">A receita bruta do mês (acima) é a base do PIS e da COFINS.</p>
         <div class="an__grid">
-          <mat-form-field appearance="outline"><mat-label>Total de débitos (R$)</mat-label><input matInput type="number" step="0.01" formControlName="totalDebitos" /></mat-form-field>
-          <mat-form-field appearance="outline"><mat-label>Total de créditos (R$)</mat-label><input matInput type="number" step="0.01" formControlName="totalCreditos" /></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>Devoluções e cancelamentos do mês (R$)</mat-label><input matInput type="text" inputmode="decimal" dlMoeda formControlName="devolucoesCancelamentos" /></mat-form-field>
         </div>
-        <div class="an__aviso an__aviso--atencao">
-          <mat-icon>info</mat-icon>
-          <span>Para Lucro Presumido e Lucro Real, o cálculo atual é simplificado (débitos menos créditos informados). O cálculo completo de IRPJ, CSLL, PIS e COFINS ainda será implementado.</span>
+      </mat-card>
+
+      @if (ehPresumido()) {
+        <mat-card class="dl-card an__sec">
+          <h2><mat-icon>percent</mat-icon> Lucro Presumido — receita do trimestre por atividade</h2>
+          <p class="dl-text-muted an__dica">Informe a receita bruta do <strong>trimestre</strong>, já líquida de devoluções, cancelamentos, IPI, ICMS-ST, IBS, CBS e IS. A competência deve ser o último mês do trimestre (03, 06, 09 ou 12). Os percentuais de presunção vêm dos Parâmetros fiscais.</p>
+        <div class="an__grid">
+          <mat-form-field appearance="outline"><mat-label>Comércio e indústria (R$)</mat-label><input matInput type="text" inputmode="decimal" dlMoeda formControlName="recComercioIndustria" /></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>Serviços em geral (R$)</mat-label><input matInput type="text" inputmode="decimal" dlMoeda formControlName="recServicosGerais" /></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>Serviços hospitalares (R$)</mat-label><input matInput type="text" inputmode="decimal" dlMoeda formControlName="recServicosHospitalares" /></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>Transporte de cargas (R$)</mat-label><input matInput type="text" inputmode="decimal" dlMoeda formControlName="recTransporteCargas" /></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>Transporte de passageiros (R$)</mat-label><input matInput type="text" inputmode="decimal" dlMoeda formControlName="recTransportePassageiros" /></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>Revenda de combustíveis (R$)</mat-label><input matInput type="text" inputmode="decimal" dlMoeda formControlName="recRevendaCombustiveis" /></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>Ganhos de capital, receitas financeiras e outros (R$)</mat-label><input matInput type="text" inputmode="decimal" dlMoeda formControlName="outrosAcrescimos" /></mat-form-field>
+        </div>
+        </mat-card>
+      }
+
+      @if (ehReal()) {
+        <mat-card class="dl-card an__sec">
+          <h2><mat-icon>account_balance</mat-icon> Lucro Real — e-LALUR / e-LACS</h2>
+          <div class="an__grid">
+            <mat-form-field appearance="outline">
+              <mat-label>Forma de apuração</mat-label>
+              <mat-select formControlName="modalidadeLucroReal"><mat-option value="TRIMESTRAL">Trimestral</mat-option><mat-option value="MENSAL_BALANCETE">Mensal por balancete (acumulado no ano)</mat-option></mat-select>
+            </mat-form-field>
+            @if (balancete()) {
+              <mat-form-field appearance="outline"><mat-label>Meses acumulados no ano</mat-label><input matInput type="number" min="1" max="12" formControlName="mesesAcumulados" /></mat-form-field>
+            }
+          <mat-form-field appearance="outline"><mat-label>Lucro (ou prejuízo) contábil antes do IRPJ/CSLL (R$)</mat-label><input matInput type="text" inputmode="decimal" dlMoeda [permiteNegativo]="true" formControlName="lucroContabil" /></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>Saldo de prejuízo fiscal anterior (R$)</mat-label><input matInput type="text" inputmode="decimal" dlMoeda formControlName="prejuizoFiscalAnterior" /></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>Saldo de base negativa de CSLL anterior (R$)</mat-label><input matInput type="text" inputmode="decimal" dlMoeda formControlName="baseNegativaCsllAnterior" /></mat-form-field>
+            @if (balancete()) {
+          <mat-form-field appearance="outline"><mat-label>Estimativas de IRPJ já pagas no ano (R$)</mat-label><input matInput type="text" inputmode="decimal" dlMoeda formControlName="estimativaIrpjPaga" /></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>Estimativas de CSLL já pagas no ano (R$)</mat-label><input matInput type="text" inputmode="decimal" dlMoeda formControlName="estimativaCsllPaga" /></mat-form-field>
+            }
+          </div>
+          <p class="dl-text-muted an__dica">A compensação de prejuízo é limitada a 30% do lucro (parâmetro editável em Parâmetros fiscais).</p>
+
+          @for (tipo of [{ chave: 'adicoes', titulo: 'Adições', lista: adicoes() }, { chave: 'exclusoes', titulo: 'Exclusões', lista: exclusoes() }]; track tipo.chave) {
+            <h3 class="an__sub">{{ tipo.titulo }}</h3>
+            @for (a of tipo.lista; track $index) {
+              <div class="an__ajuste">
+                <mat-form-field appearance="outline"><mat-label>Descrição</mat-label><input matInput [ngModel]="a.descricao" [ngModelOptions]="{ standalone: true }" (ngModelChange)="editarAjuste($any(tipo.chave), $index, 'descricao', $event)" /></mat-form-field>
+                <mat-form-field appearance="outline"><mat-label>Valor (R$)</mat-label><input matInput type="text" inputmode="decimal" dlMoeda [ngModel]="a.valor" [ngModelOptions]="{ standalone: true }" (ngModelChange)="editarAjuste($any(tipo.chave), $index, 'valor', $event ?? 0)" /></mat-form-field>
+                <mat-form-field appearance="outline">
+                  <mat-label>Natureza</mat-label>
+                  <mat-select [ngModel]="a.natureza" [ngModelOptions]="{ standalone: true }" (ngModelChange)="editarAjuste($any(tipo.chave), $index, 'natureza', $event)"><mat-option value="PERMANENTE">Permanente</mat-option><mat-option value="TEMPORARIA">Temporária (Parte B)</mat-option></mat-select>
+                </mat-form-field>
+                <button mat-icon-button type="button" (click)="removerAjuste($any(tipo.chave), $index)" aria-label="Remover"><mat-icon>delete</mat-icon></button>
+              </div>
+            }
+            <button mat-stroked-button type="button" (click)="adicionarAjuste($any(tipo.chave))"><mat-icon>add</mat-icon> Adicionar {{ tipo.chave === 'adicoes' ? 'adição' : 'exclusão' }}</button>
+          }
+        </mat-card>
+      }
+
+      <mat-card class="dl-card an__sec">
+        <h2><mat-icon>shopping_cart</mat-icon> Tributos sobre consumo do período</h2>
+        <p class="dl-text-muted an__dica">ICMS, IPI e ISS entram pelos valores que você informar. Para calcular nota a nota, use o bloco de apuração do motor fiscal acima.</p>
+        <div class="an__grid">
+          <mat-form-field appearance="outline"><mat-label>ICMS — débitos (R$)</mat-label><input matInput type="text" inputmode="decimal" dlMoeda formControlName="icmsDebitos" /></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>ICMS — créditos (R$)</mat-label><input matInput type="text" inputmode="decimal" dlMoeda formControlName="icmsCreditos" /></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>IPI — débitos (R$)</mat-label><input matInput type="text" inputmode="decimal" dlMoeda formControlName="ipiDebitos" /></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>IPI — créditos (R$)</mat-label><input matInput type="text" inputmode="decimal" dlMoeda formControlName="ipiCreditos" /></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>ISS devido (R$)</mat-label><input matInput type="text" inputmode="decimal" dlMoeda formControlName="issDevido" /></mat-form-field>
+        </div>
+        @if (ehReal()) {
+          <p class="dl-text-muted an__dica">Lucro Real: PIS e COFINS são não cumulativos — informe os créditos do período.</p>
+        <div class="an__grid">
+          <mat-form-field appearance="outline"><mat-label>PIS — créditos (R$)</mat-label><input matInput type="text" inputmode="decimal" dlMoeda formControlName="pisCreditos" /></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>COFINS — créditos (R$)</mat-label><input matInput type="text" inputmode="decimal" dlMoeda formControlName="cofinsCreditos" /></mat-form-field>
+        </div>
+        }
+      </mat-card>
+
+      <mat-card class="dl-card an__sec">
+        <h2><mat-icon>content_cut</mat-icon> Retenções sofridas na fonte</h2>
+        <p class="dl-text-muted an__dica">Valores retidos por clientes nas suas notas de serviço; abatem o imposto devido.</p>
+        <div class="an__grid">
+          <mat-form-field appearance="outline"><mat-label>IRRF retido (R$)</mat-label><input matInput type="text" inputmode="decimal" dlMoeda formControlName="retencaoIrrf" /></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>CSLL retida (R$)</mat-label><input matInput type="text" inputmode="decimal" dlMoeda formControlName="retencaoCsll" /></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>PIS retido (R$)</mat-label><input matInput type="text" inputmode="decimal" dlMoeda formControlName="retencaoPis" /></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>COFINS retida (R$)</mat-label><input matInput type="text" inputmode="decimal" dlMoeda formControlName="retencaoCofins" /></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>ISS retido (R$)</mat-label><input matInput type="text" inputmode="decimal" dlMoeda formControlName="retencaoIss" /></mat-form-field>
         </div>
       </mat-card>
     }

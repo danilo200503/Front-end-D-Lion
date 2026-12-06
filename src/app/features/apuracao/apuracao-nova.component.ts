@@ -3,7 +3,7 @@ import { ConfirmacaoService } from '../../shared/components/confirm-dialog/confi
 import { CommonModule } from '@angular/common';
 import { EmpresaAtivaService } from '../../core/services/empresa-ativa.service';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
@@ -13,19 +13,22 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { ApuracaoTaxEngineComponent } from './tax-engine/apuracao-tax-engine.component';
 import { ApuracaoService } from '../../core/services/apuracao.service';
 import { ClientesService } from '../../core/services/clientes.service';
 import { ParametrizacaoService } from '../../core/services/parametrizacao.service';
-import { AnexoSimples, ApuracaoPayload } from '../../core/models/apuracao.model';
+import { AjusteLalur, AnexoSimples, ApuracaoPayload } from '../../core/models/apuracao.model';
 import { Cliente } from '../../core/models/cliente.model';
 import { PerfilFiscal } from '../../core/models/parametrizacao.model';
+
+import { MoedaDirective } from '../../shared/directives/moeda.directive';
 
 @Component({
   selector: 'dl-apuracao-nova',
   standalone: true,
   imports: [
-    CommonModule, ReactiveFormsModule, RouterLink, MatCardModule, MatIconModule, MatButtonModule,
-    MatFormFieldModule, MatInputModule, MatSelectModule, MatSlideToggleModule, MatSnackBarModule,
+    MoedaDirective, CommonModule, ReactiveFormsModule, FormsModule, RouterLink, MatCardModule, MatIconModule, MatButtonModule,
+    MatFormFieldModule, MatInputModule, MatSelectModule, MatSlideToggleModule, MatSnackBarModule, ApuracaoTaxEngineComponent,
   ],
   templateUrl: './apuracao-nova.component.html',
   styleUrl: './apuracao-nova.component.scss',
@@ -60,10 +63,53 @@ export class ApuracaoNovaComponent implements OnInit {
     totalDebitos: [null as number | null],
     totalCreditos: [null as number | null],
     ajustarRecebimentosAntecipados: [false],
+    devolucoesCancelamentos: [null as number | null],
+    icmsDebitos: [null as number | null],
+    icmsCreditos: [null as number | null],
+    ipiDebitos: [null as number | null],
+    ipiCreditos: [null as number | null],
+    issDevido: [null as number | null],
+    pisCreditos: [null as number | null],
+    cofinsCreditos: [null as number | null],
+    retencaoIrrf: [null as number | null],
+    retencaoCsll: [null as number | null],
+    retencaoPis: [null as number | null],
+    retencaoCofins: [null as number | null],
+    retencaoIss: [null as number | null],
+    outrosAcrescimos: [null as number | null],
+    lucroContabil: [null as number | null],
+    prejuizoFiscalAnterior: [null as number | null],
+    baseNegativaCsllAnterior: [null as number | null],
+    estimativaIrpjPaga: [null as number | null],
+    estimativaCsllPaga: [null as number | null],
+    recComercioIndustria: [null as number | null],
+    recServicosGerais: [null as number | null],
+    recServicosHospitalares: [null as number | null],
+    recTransporteCargas: [null as number | null],
+    recTransportePassageiros: [null as number | null],
+    recRevendaCombustiveis: [null as number | null],
+    modalidadeLucroReal: ['TRIMESTRAL'],
+    mesesAcumulados: [3],
     regimeReconhecimento: ['COMPETENCIA'],
   });
 
   private readonly valores = toSignal(this.form.valueChanges, { initialValue: this.form.getRawValue() });
+
+  readonly ehPresumido = computed(() => this.valores().regimeTributario === 'LUCRO_PRESUMIDO');
+  readonly ehReal = computed(() => this.valores().regimeTributario === 'LUCRO_REAL');
+  readonly balancete = computed(() => this.valores().modalidadeLucroReal === 'MENSAL_BALANCETE');
+  readonly adicoes = signal<AjusteLalur[]>([]);
+  readonly exclusoes = signal<AjusteLalur[]>([]);
+
+  adicionarAjuste(lista: 'adicoes' | 'exclusoes'): void {
+    this[lista].update((l) => [...l, { descricao: '', valor: 0, natureza: 'PERMANENTE' }]);
+  }
+  removerAjuste(lista: 'adicoes' | 'exclusoes', i: number): void {
+    this[lista].update((l) => l.filter((_, idx) => idx !== i));
+  }
+  editarAjuste(lista: 'adicoes' | 'exclusoes', i: number, campo: keyof AjusteLalur, valor: unknown): void {
+    this[lista].update((l) => l.map((a, idx) => (idx === i ? { ...a, [campo]: valor } : a)));
+  }
 
   readonly ehSimples = computed(() => this.valores().regimeTributario === 'SIMPLES_NACIONAL');
   readonly anexoV = computed(() => this.valores().anexoSimples === 'V');
@@ -147,7 +193,7 @@ export class ApuracaoNovaComponent implements OnInit {
               : {}),
             ...(v.anexoSimples === 'V' && Number(v.folhaSalarios12Meses) > 0 ? { folhaSalarios12Meses: Number(v.folhaSalarios12Meses) } : {}),
           }
-        : { totalDebitos: Number(v.totalDebitos) || 0, totalCreditos: Number(v.totalCreditos) || 0 }),
+        : this.payloadLucro(v, regime)),
     };
     this.salvando.set(true);
     this.apuracaoService.criar(payload).subscribe({
@@ -160,6 +206,30 @@ export class ApuracaoNovaComponent implements OnInit {
         this.snackBar.open(`Erro: ${e.message}`, 'Fechar', { duration: 5000 });
       },
     });
+  }
+
+  private payloadLucro(v: ReturnType<typeof this.form.getRawValue>, regime: ApuracaoPayload['regimeTributario']): Partial<ApuracaoPayload> {
+    const n = (x: number | null): number => Number(x) || 0;
+    const comuns: Partial<ApuracaoPayload> = {
+      devolucoesCancelamentos: n(v.devolucoesCancelamentos), icmsDebitos: n(v.icmsDebitos), icmsCreditos: n(v.icmsCreditos),
+      ipiDebitos: n(v.ipiDebitos), ipiCreditos: n(v.ipiCreditos), issDevido: n(v.issDevido),
+      pisCreditos: n(v.pisCreditos), cofinsCreditos: n(v.cofinsCreditos),
+      retencaoIrrf: n(v.retencaoIrrf), retencaoCsll: n(v.retencaoCsll), retencaoPis: n(v.retencaoPis), retencaoCofins: n(v.retencaoCofins), retencaoIss: n(v.retencaoIss),
+    };
+    if (regime === 'LUCRO_PRESUMIDO') {
+      const mapa: Record<string, number> = {
+        COMERCIO_INDUSTRIA: n(v.recComercioIndustria), SERVICOS_GERAIS: n(v.recServicosGerais), SERVICOS_HOSPITALARES: n(v.recServicosHospitalares),
+        TRANSPORTE_CARGAS: n(v.recTransporteCargas), TRANSPORTE_PASSAGEIROS: n(v.recTransportePassageiros), REVENDA_COMBUSTIVEIS: n(v.recRevendaCombustiveis),
+      };
+      return { ...comuns, receitasPorAtividade: mapa, outrosAcrescimos: n(v.outrosAcrescimos) };
+    }
+    const limpo = (l: AjusteLalur[]): AjusteLalur[] => l.filter((a) => a.descricao.trim() && a.valor > 0);
+    return {
+      ...comuns, modalidadeLucroReal: v.modalidadeLucroReal as 'TRIMESTRAL' | 'MENSAL_BALANCETE', mesesAcumulados: n(v.mesesAcumulados) || 3,
+      lucroContabil: n(v.lucroContabil), adicoes: limpo(this.adicoes()), exclusoes: limpo(this.exclusoes()),
+      prejuizoFiscalAnterior: n(v.prejuizoFiscalAnterior), baseNegativaCsllAnterior: n(v.baseNegativaCsllAnterior),
+      estimativaIrpjPaga: n(v.estimativaIrpjPaga), estimativaCsllPaga: n(v.estimativaCsllPaga),
+    };
   }
 
   pct(v: number): string {

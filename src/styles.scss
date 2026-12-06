@@ -195,3 +195,7 @@ body.dl-a11y-escala-cinza {
 @keyframes dl-entrada-tela { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 .main-layout__body > :not(router-outlet) { animation: dl-entrada-tela 0.28s ease-out; }
 @media (prefers-reduced-motion: reduce) { .main-layout__body > :not(router-outlet) { animation: none; } }
+
+/* Sem o cursor piscando em textos que não são editáveis (só aparece em campos de digitação). */
+body { caret-color: transparent; }
+input, textarea, [contenteditable='true'], [contenteditable=''] { caret-color: auto; }

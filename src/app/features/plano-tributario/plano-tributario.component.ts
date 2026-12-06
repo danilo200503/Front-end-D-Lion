@@ -26,10 +26,12 @@ export const ROTULO_REGIME: Record<RegimeSimulado, string> = {
 
 interface Bloco { tipo: 'h1' | 'h2' | 'li' | 'quote' | 'p'; texto: string }
 
+import { MoedaDirective } from '../../shared/directives/moeda.directive';
+
 @Component({
   selector: 'dl-plano-tributario',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatCardModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatSlideToggleModule, MatButtonModule, MatIconModule, MatDialogModule, MatSnackBarModule],
+  imports: [MoedaDirective, CommonModule, FormsModule, MatCardModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatSlideToggleModule, MatButtonModule, MatIconModule, MatDialogModule, MatSnackBarModule],
   templateUrl: './plano-tributario.component.html',
   styleUrl: './plano-tributario.component.scss',
 })

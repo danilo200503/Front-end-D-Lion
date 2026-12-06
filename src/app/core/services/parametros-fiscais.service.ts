@@ -9,7 +9,12 @@ export interface ParametroFiscal {
   chave: string;
   vigenciaInicio: string;
   vigenciaFim: string | null;
-  dados: { faixas?: { ate: number; aliquotaNominal: number; parcelaDeduzir: number }[]; limiteAnual?: number; limiar?: number };
+  dados: {
+    faixas?: { ate: number; aliquotaNominal: number; parcelaDeduzir: number }[];
+    limiteAnual?: number;
+    limiar?: number;
+    [outro: string]: unknown;
+  };
   fonte: string;
   statusConferencia: 'PENDENTE' | 'CONFERIDO';
   conferidoPor?: string | null;
